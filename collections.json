@@ -1,5 +1,43 @@
 [
   {
+    "id": 1795970057056,
+    "date": "2026-11-29",
+    "title": "🔥 Топ-5 фільмів тижня, які варто подивитися",
+    "description": "Шукаєте цікаве кіно на вечір? Зібрали для вас найпопулярніші стрічки цього тижня з високим рейтингом.",
+    "movies": [
+      {
+        "id": 1400940,
+        "title": "Глиноликий",
+        "poster": "https://image.tmdb.org/t/p/w500/w4o7cPX8H8OSgPQjKHsTA1svO2W.jpg",
+        "slug": "hlynolykyy"
+      },
+      {
+        "id": 1496696,
+        "title": "Breeder",
+        "poster": "https://image.tmdb.org/t/p/w500/alsb3UC17kxIcytLWvwkmL0STgU.jpg",
+        "slug": "breeder"
+      },
+      {
+        "id": 1368337,
+        "title": "Одіссея",
+        "poster": "https://image.tmdb.org/t/p/w500/zgquGem3SzaeXFtaHxEhVTZSUnJ.jpg",
+        "slug": "odgssei"
+      },
+      {
+        "id": 1300968,
+        "title": "Голодні ігри: Світанок перед Жнивами",
+        "poster": "https://image.tmdb.org/t/p/w500/lg6THM7fRq4YLqMbCeOEkYQGPQw.jpg",
+        "slug": "holodng-ghry-svgtanok-pered-zhnyvamy"
+      },
+      {
+        "id": 1170608,
+        "title": "Дюна: Частина третя",
+        "poster": "https://image.tmdb.org/t/p/w500/ocMNHstBPAPCFdW2imN0rH9TH3T.jpg",
+        "slug": "dyena-chastyna-treti"
+      }
+    ]
+  },
+  {
     "id": 1795801275431,
     "date": "2026-11-27",
     "title": "🔥 Топ-5 фільмів тижня, які варто подивитися",
@@ -718,44 +756,6 @@
         "title": "Приятель",
         "poster": "https://image.tmdb.org/t/p/w500/1BdZbNvl1SfrrX8J9X5tQzN6Ivu.jpg",
         "slug": "pryitelyu"
-      }
-    ]
-  },
-  {
-    "id": 1792588608369,
-    "date": "2026-10-21",
-    "title": "🔥 Топ-5 фільмів тижня, які варто подивитися",
-    "description": "Шукаєте цікаве кіно на вечір? Зібрали для вас найпопулярніші стрічки цього тижня з високим рейтингом.",
-    "movies": [
-      {
-        "id": 1148365,
-        "title": "Matchbox: фільм",
-        "poster": "https://image.tmdb.org/t/p/w500/3eybnrFEv8u7cO3VeP1HFImNuHr.jpg",
-        "slug": "matchbox-fglyum"
-      },
-      {
-        "id": 969681,
-        "title": "Людина-павук: Абсолютно новий день",
-        "poster": "https://image.tmdb.org/t/p/w500/jYctcX3t3sFqrqN6L0XLgvYjNzu.jpg",
-        "slug": "lyedyna-pavuk-absolyetno-novyy-denyu"
-      },
-      {
-        "id": 1248832,
-        "title": "Діґґер",
-        "poster": "https://image.tmdb.org/t/p/w500/eK5CJJtw7b89kvu6crZRKbe4Qnc.jpg",
-        "slug": "dg-er"
-      },
-      {
-        "id": 1381078,
-        "title": "Кохання твого життя",
-        "poster": "https://image.tmdb.org/t/p/w500/dL3Tcv4FU2K85bgnGRBgLjFSrLr.jpg",
-        "slug": "kokhanni-tvoho-zhytti"
-      },
-      {
-        "id": 1284186,
-        "title": "Справжній герой",
-        "poster": "https://image.tmdb.org/t/p/w500/lcuM0M6EonjY2ScS6JbOfpVHwc9.jpg",
-        "slug": "spravzhngy-heroy"
       }
     ]
   }
