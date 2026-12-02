@@ -1,5 +1,43 @@
 [
   {
+    "id": 1796187989363,
+    "date": "2026-12-02",
+    "title": "🔥 Топ-5 фільмів тижня, які варто подивитися",
+    "description": "Шукаєте цікаве кіно на вечір? Зібрали для вас найпопулярніші стрічки цього тижня з високим рейтингом.",
+    "movies": [
+      {
+        "id": 1381071,
+        "title": "Ґодзілла: Мінус нуль",
+        "poster": "https://image.tmdb.org/t/p/w500/zpcoFlZwyLnBt7bb5wmvGDCdg06.jpg",
+        "slug": "odzglla-mgnus-nulyu"
+      },
+      {
+        "id": 1765072,
+        "title": "Ти побачиш все",
+        "poster": "https://image.tmdb.org/t/p/w500/TooL0Y4YbojtkQNYb452dIF6xa.jpg",
+        "slug": "ty-pobachysh-vse"
+      },
+      {
+        "id": 1400336,
+        "title": "Знайомство з Факерами 3",
+        "poster": "https://image.tmdb.org/t/p/w500/1syoJed6lWoNDsSutHSYgAZEvxq.jpg",
+        "slug": "znayomstvo-z-fakeramy-3"
+      },
+      {
+        "id": 1368337,
+        "title": "Одіссея",
+        "poster": "https://image.tmdb.org/t/p/w500/zgquGem3SzaeXFtaHxEhVTZSUnJ.jpg",
+        "slug": "odgssei"
+      },
+      {
+        "id": 969681,
+        "title": "Людина-павук: Абсолютно новий день",
+        "poster": "https://image.tmdb.org/t/p/w500/jYctcX3t3sFqrqN6L0XLgvYjNzu.jpg",
+        "slug": "lyedyna-pavuk-absolyetno-novyy-denyu"
+      }
+    ]
+  },
+  {
     "id": 1795970057056,
     "date": "2026-11-29",
     "title": "🔥 Топ-5 фільмів тижня, які варто подивитися",
@@ -718,44 +756,6 @@
         "title": "Street Fighter: Вуличний боєць",
         "poster": "https://image.tmdb.org/t/p/w500/bnJQJXp6US69OMALUbhqjzEcffE.jpg",
         "slug": "street-fighter-vulychnyy-boyitsyu"
-      }
-    ]
-  },
-  {
-    "id": 1792760082904,
-    "date": "2026-10-23",
-    "title": "🔥 Топ-5 фільмів тижня, які варто подивитися",
-    "description": "Шукаєте цікаве кіно на вечір? Зібрали для вас найпопулярніші стрічки цього тижня з високим рейтингом.",
-    "movies": [
-      {
-        "id": 1234139,
-        "title": "Тюремник 2",
-        "poster": "https://image.tmdb.org/t/p/w500/upwdEyhhYZ7pT2hD535fr2MGfpx.jpg",
-        "slug": "tyeremnyk-2"
-      },
-      {
-        "id": 1148365,
-        "title": "Matchbox: фільм",
-        "poster": "https://image.tmdb.org/t/p/w500/3eybnrFEv8u7cO3VeP1HFImNuHr.jpg",
-        "slug": "matchbox-fglyum"
-      },
-      {
-        "id": 1255833,
-        "title": "Падіння кита",
-        "poster": "https://image.tmdb.org/t/p/w500/aR2u8YpIYvf9Ro8uLG790QhFThM.jpg",
-        "slug": "padgnni-kyta"
-      },
-      {
-        "id": 1561726,
-        "title": "Masterplan",
-        "poster": "https://image.tmdb.org/t/p/w500/5xmXVd7nCK3tAo34XkO58SxUCip.jpg",
-        "slug": "masterplan"
-      },
-      {
-        "id": 1514026,
-        "title": "Приятель",
-        "poster": "https://image.tmdb.org/t/p/w500/1BdZbNvl1SfrrX8J9X5tQzN6Ivu.jpg",
-        "slug": "pryitelyu"
       }
     ]
   }
