@@ -1,5 +1,43 @@
 [
   {
+    "id": 1796856653288,
+    "date": "2026-12-09",
+    "title": "🔥 Топ-5 фільмів тижня, які варто подивитися",
+    "description": "Шукаєте цікаве кіно на вечір? Зібрали для вас найпопулярніші стрічки цього тижня з високим рейтингом.",
+    "movies": [
+      {
+        "id": 1003596,
+        "title": "Месники: Сходження Доктора Дума",
+        "poster": "https://image.tmdb.org/t/p/w500/p9pKlEL13P2sIYB2EFOEQux2umC.jpg",
+        "slug": "mesnyky-skhodzhenni-doktora-duma"
+      },
+      {
+        "id": 1078446,
+        "title": "Люта нічка 2",
+        "poster": "https://image.tmdb.org/t/p/w500/lqA4eKr8IGW3EXhCDqOGcJAPD58.jpg",
+        "slug": "lyeta-ngchka-2"
+      },
+      {
+        "id": 1288438,
+        "title": "Ґодзілла та Конґ: Наднова",
+        "poster": "https://image.tmdb.org/t/p/w500/te3tfcwTadbDU3sCo72fBbOgbtH.jpg",
+        "slug": "odzglla-ta-kon-nadnova"
+      },
+      {
+        "id": 1381071,
+        "title": "Ґодзілла: Мінус нуль",
+        "poster": "https://image.tmdb.org/t/p/w500/jAnvCNteeMqvgG3moyBF20fIdn1.jpg",
+        "slug": "odzglla-mgnus-nulyu"
+      },
+      {
+        "id": 1255833,
+        "title": "Падіння кита",
+        "poster": "https://image.tmdb.org/t/p/w500/4cbhQ7fClLEi9QgP6AXQQKjpbnU.jpg",
+        "slug": "padgnni-kyta"
+      }
+    ]
+  },
+  {
     "id": 1796677538073,
     "date": "2026-12-07",
     "title": "🔥 Топ-5 фільмів тижня, які варто подивитися",
@@ -718,44 +756,6 @@
         "title": "Одіссея",
         "poster": "https://image.tmdb.org/t/p/w500/brhZJ4GyvJDwNaHXkIrsD4CV4re.jpg",
         "slug": "odgssei"
-      }
-    ]
-  },
-  {
-    "id": 1793455021492,
-    "date": "2026-10-31",
-    "title": "🔥 Топ-5 фільмів тижня, які варто подивитися",
-    "description": "Шукаєте цікаве кіно на вечір? Зібрали для вас найпопулярніші стрічки цього тижня з високим рейтингом.",
-    "movies": [
-      {
-        "id": 1339713,
-        "title": "Обсесія",
-        "poster": "https://image.tmdb.org/t/p/w500/nnvVkQFZgVCsiOeufwjLXzgf5N8.jpg",
-        "slug": "obsesgi"
-      },
-      {
-        "id": 1058424,
-        "title": "Надія",
-        "poster": "https://image.tmdb.org/t/p/w500/zvZ2VGp0Xi5Cuk6e6Ktg0xWR3tF.jpg",
-        "slug": "nadgi"
-      },
-      {
-        "id": 1384216,
-        "title": "Сузір’я великого пса",
-        "poster": "https://image.tmdb.org/t/p/w500/pPK8jn3US52MMMBu65ycMRl6aOC.jpg",
-        "slug": "suzgr-i-velykoho-psa"
-      },
-      {
-        "id": 1170608,
-        "title": "Дюна: Частина третя",
-        "poster": "https://image.tmdb.org/t/p/w500/ocMNHstBPAPCFdW2imN0rH9TH3T.jpg",
-        "slug": "dyena-chastyna-treti"
-      },
-      {
-        "id": 1377237,
-        "title": "Перевізник",
-        "poster": "https://image.tmdb.org/t/p/w500/ogGMyBvWZGilqnbdqnGkrdwv9Am.jpg",
-        "slug": "perevgznyk"
       }
     ]
   }
