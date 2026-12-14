@@ -84,8 +84,7 @@
   <script src="https://kodir2.github.io/actualize.js" async></script>
 
   <!-- SDK Плеєра Rendex (Publisher ID: 678891863) -->
-  <script src="https://graphicslab.io/sdk/v2/rendex-sdk.min.js" async></script>
-  <script src="https://alt.graphicslab.io/sdk/v2/rendex-sdk.min.js" async></script>
+  <script src="https://graphicslab.io/sdk/v2/rendex-sdk.min.js" async onerror="(function(){var s=document.createElement('script');s.src='https://alt.graphicslab.io/sdk/v2/rendex-sdk.min.js';s.async=true;document.head.appendChild(s);})()"></script>
 
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
@@ -4212,6 +4211,7 @@ let pagesCache = {};
 let dbReady   = false;
 let playerAdsEnabled = false; // Змінна стану реклами з адмінки
 let disabledPlayers = []; // Вимкнені плеєри з адмінки (напр. ['collaps', 'vidsrc'])
+let playerAdLink = ''; // Посилання для заставки перед плеєром (settings/config.playerAdLink)
 
 // РЕНДЕР БАНЕРІВ ТА ПОПАПІВ
 function renderAds() {
@@ -4274,6 +4274,10 @@ function initFirestore() {
               if (data.playerAdsEnabled !== undefined) {
                   playerAdsEnabled = data.playerAdsEnabled;
               }
+              // Посилання для рекламної заставки плеєра (settings/config.playerAdLink)
+              if (typeof data.playerAdLink === 'string') playerAdLink = data.playerAdLink.trim();
+              // Домен VidSrc можна змінити без правки коду (settings/config.vidsrcDomain)
+              if (typeof data.vidsrcDomain === 'string' && /^[a-z0-9.-]+$/i.test(data.vidsrcDomain.trim())) vidsrcDomain = data.vidsrcDomain.trim();
               // Читаємо список вимкнених плеєрів
               if (Array.isArray(data.disabledPlayers)) {
                   disabledPlayers = data.disabledPlayers;
@@ -4565,31 +4569,12 @@ function submitPin() {
 // =====================================================================
 const RENDEX_PUB_ID = '678891863';
 
+// Домен VidSrc. Перевірити доступність дзеркала з браузера неможливо (no-cors завжди "успішний"),
+// тому домен задається тут або через settings/config.vidsrcDomain в Firestore.
 let vidsrcDomain = 'vidsrc.to';
-const vidsrcMirrors = ['vidsrc.to', 'vidsrc.win', 'vidsrc.me', 'vidsrc.pro', 'vidsrc.net'];
-
-async function findWorkingVidsrc() {
-    console.log(`🔍 Перевірка доступних дзеркал Vidsrc...`);
-    for (let domain of vidsrcMirrors) {
-        try {
-            console.log(`  📡 Перевіряю: ${domain}`);
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 3000); // 3 секунди таймаут
-            await fetch(`https://${domain}/`, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
-            clearTimeout(timeoutId);
-            vidsrcDomain = domain;
-            console.log(`✅ Знайдено робоче дзеркало: ${domain}`);
-            break;
-        } catch (e) {
-            console.warn(`  ❌ ${domain} недоступна: ${e.message}`);
-        }
-    }
-    console.log(`✅ Використовуємо Vidsrc домен: ${vidsrcDomain}`);
-}
-findWorkingVidsrc();
 
 const MOVIE_PLAYERS = [
-    { id: 'collaps', name: 'Плеєр 1', badge: '4K', safe: true,  url: (id, imdb) => imdb ? `https://api.ortified.ws/embed/imdb/${imdb}` : `https://api.ortified.ws/embed/tmdb/${id}` },
+    { id: 'collaps', name: 'Плеєр 1', badge: '4K', safe: true, sendReferrer: true, url: (id, imdb) => imdb ? `https://api.ortified.ws/embed/imdb/${imdb}` : `https://api.ortified.ws/embed/tmdb/${id}` },
     { id: 'vidsrc',  name: 'Плеєр 2', badge: 'HD', safe: false, url: (id, imdb) => `https://${vidsrcDomain}/embed/movie/${id}?autoplay=1` },
     { id: 'vidsrc2', name: 'Плеєр 3', badge: 'HD', safe: false, url: (id, imdb) => `https://vidsrc.cc/v2/embed/movie/${id}` },
     { id: 'embed2',  name: 'Плеєр 4', badge: 'HD', safe: false, url: (id, imdb) => `https://www.2embed.cc/embed/${id}` },
@@ -4599,7 +4584,7 @@ const MOVIE_PLAYERS = [
 ];
 
 const TV_PLAYERS = [
-    { id: 'collaps', name: 'Плеєр 1', badge: '4K', safe: true,  url: (id, imdb, s, e) => imdb ? `https://api.ortified.ws/embed/imdb/${imdb}?season=${s}&episode=${e}` : `https://api.ortified.ws/embed/tmdb/${id}?season=${s}&episode=${e}` },
+    { id: 'collaps', name: 'Плеєр 1', badge: '4K', safe: true, sendReferrer: true, url: (id, imdb, s, e) => imdb ? `https://api.ortified.ws/embed/imdb/${imdb}?season=${s}&episode=${e}` : `https://api.ortified.ws/embed/tmdb/${id}?season=${s}&episode=${e}` },
     { id: 'vidsrc',  name: 'Плеєр 2', badge: 'HD', safe: false, url: (id, imdb, s, e) => `https://${vidsrcDomain}/embed/tv/${id}/${s}/${e}?autoplay=1` },
     { id: 'vidsrc2', name: 'Плеєр 3', badge: 'HD', safe: false, url: (id, imdb, s, e) => `https://vidsrc.cc/v2/embed/tv/${id}?season=${s}&episode=${e}` },
     { id: 'embed2',  name: 'Плеєр 4', badge: 'HD', safe: false, url: (id, imdb, s, e) => `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` },
@@ -5038,6 +5023,7 @@ function closeTrailer() {
 // =====================================================================
 let currentModalId = null, currentImdbId = '', currentModalType = 'movie', currentSeason = 1, currentEpisode = 1, currentPlayer = 0;
 let currentCustomPlayers = []; // Кеш для кастомних плеєрів з бази
+let currentModalTitle = '', currentModalYear = '';
 
 async function openMovie(id, type = 'movie', autoPlay = false, pushToHistory = true) {
     // 🔧 ОТРИМАНЕ: ID=${id}, Type=${type}, AutoPlay=${autoPlay}, PushHistory=${pushToHistory}
@@ -5057,6 +5043,8 @@ async function openMovie(id, type = 'movie', autoPlay = false, pushToHistory = t
     }
 
     currentModalId = id; currentModalType = type; currentSeason = 1; currentEpisode = 1; currentImdbId = '';
+    currentModalTitle = ''; currentModalYear = '';
+    _stopPlayer();
     currentCustomPlayers = []; // Очищаємо кастомні плеєри при кожному відкритті
 
     try { gaEvent('view_item', { item_id: id, item_category: type }); } catch(e) {}
@@ -5127,7 +5115,6 @@ async function openMovie(id, type = 'movie', autoPlay = false, pushToHistory = t
         }
 
         // Оновити статус того що користувач дивиться
-        // Оновити статус того що користувач дивиться
 if (typeof updateUserWatchingStatus === 'function') {
     try { await updateUserWatchingStatus(id, data); } catch (e) {}
 }
@@ -5178,6 +5165,7 @@ if (typeof updateUserWatchingStatus === 'function') {
 
         let title = data.title || data.name || 'Без назви';
         let year = (data.release_date || data.first_air_date || '').slice(0, 4);
+        currentModalTitle = title; currentModalYear = year;
         let desc = data.overview || 'Опис відсутній.';
         let rat = data.vote_average ? Number(data.vote_average).toFixed(1) : '—';
         let genresHtml = data.genres ? data.genres.map(g => `<span class="m-gtag">${escapeHtml(g.name)}</span>`).join('') : '';
@@ -5254,7 +5242,7 @@ if (typeof updateUserWatchingStatus === 'function') {
         activePlayers.forEach((p, i) => {
             // Знаходимо індекс в оригінальному списку
             const origIdx = allPlayers.findIndex(pl => pl.id === p.id);
-            tabsHtml += `<div class="player-tab${(origIdx === currentPlayer) ? ' act' : ''}" onclick="switchPlayer(${origIdx})" title="${p.safe ? '✅ Безпечний' : '⚠️ Сторонній'}">${escapeHtml(p.name)}${p.badge ? `<span class="ptab-badge">${escapeHtml(p.badge)}</span>` : ''}</div>`;
+            tabsHtml += `<div class="player-tab${(origIdx === currentPlayer) ? ' act' : ''}" data-idx="${origIdx}" onclick="switchPlayer(${origIdx})" title="${p.safe ? '✅ Безпечний' : '⚠️ Сторонній'}">${escapeHtml(p.name)}${p.badge ? `<span class="ptab-badge">${escapeHtml(p.badge)}</span>` : ''}</div>`;
         });
 
         let tvSelector = '';
@@ -5378,13 +5366,98 @@ if (typeof trackMovieView === 'function') {
 // ПЛЕЄР ЛОГІКА З АВТО-ПЕРЕХОДОМ (10 СЕК) ТА РЕКЛАМНИМ ОВЕРЛЕЄМ
 // =====================================================================
 let fallbackTimer = null;
+let playerLoadToken = 0;   // змінюється при кожному завантаженні/закритті — старі таймери перевіряють його
+let playerTimers = [];     // додаткові таймери поточного плеєра (Rendex, спінер)
+
+function _getAllPlayers() {
+    const basePlayers = currentModalType === 'tv' ? TV_PLAYERS : MOVIE_PLAYERS;
+    return [...basePlayers, ...currentCustomPlayers];
+}
+
+function _isPlayerEnabled(p) {
+    return !!(p && p.id && !(Array.isArray(disabledPlayers) && disabledPlayers.includes(p.id)));
+}
+
+// Наступний увімкнений плеєр після `from`. skipBroken=true — пропускає ті, що вже не відповіли.
+function _nextActiveIdx(from, skipBroken = true) {
+    const all = _getAllPlayers();
+    const n = all.length;
+    for (let k = 1; k <= n; k++) {
+        const i = ((from + k) % n + n) % n;
+        if (_isPlayerEnabled(all[i]) && !(skipBroken && brokenPlayers.has(i))) return i;
+    }
+    return -1;
+}
+
+function _clearPlayerTimers() {
+    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+    playerTimers.forEach(t => clearTimeout(t));
+    playerTimers = [];
+}
+
+function _highlightPlayerTab() {
+    document.querySelectorAll('.player-tab').forEach(b => {
+        b.classList.toggle('act', parseInt(b.dataset.idx, 10) === currentPlayer);
+    });
+}
+
+// Повністю зупиняє поточний плеєр (таймери, iframe, Rendex, мультипошук)
+function _stopPlayer() {
+    playerLoadToken++;
+    _clearPlayerTimers();
+    const wrap = document.getElementById('player-wrap');
+    if (!wrap) return;
+    Array.from(wrap.children).forEach(child => {
+        if (child.id === 'player-loading') return;
+        if (child.tagName === 'IFRAME') { try { child.src = 'about:blank'; } catch (e) {} }
+        child.remove();
+    });
+}
+
+function _showNoPlayersMessage(wrap, loading) {
+    if (loading) loading.style.display = 'none';
+    const box = document.createElement('div');
+    box.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);text-align:center;padding:20px;';
+    box.innerHTML = `<div style="font-size:15px;">😕 Жоден плеєр зараз не відповідає</div>
+        <button onclick="retryAllPlayers()" style="padding:10px 20px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;">Спробувати ще раз</button>`;
+    wrap.appendChild(box);
+}
+
+function retryAllPlayers() {
+    brokenPlayers.clear();
+    const first = _nextActiveIdx(-1, false);
+    if (first >= 0) { currentPlayer = first; _doLoadPlayer(); }
+}
+
+// Автоматичний перехід, коли плеєр не відповів
+function _autoNextPlayer(token, reason) {
+    if (token !== playerLoadToken) return; // користувач уже обрав інший плеєр або закрив вікно
+    brokenPlayers.add(currentPlayer);
+    const next = _nextActiveIdx(currentPlayer, true);
+    if (next < 0) {
+        _stopPlayer();
+        const wrap = document.getElementById('player-wrap');
+        if (wrap) _showNoPlayersMessage(wrap, document.getElementById('player-loading'));
+        return;
+    }
+    if (reason) showToast(reason);
+    currentPlayer = next;
+    _doLoadPlayer();
+}
+
+// Кнопка «Пропустити» / «Наступний плеєр»
+function skipPlayer() {
+    const next = _nextActiveIdx(currentPlayer, false);
+    if (next >= 0 && next !== currentPlayer) switchPlayer(next);
+}
 
 function _doLoadPlayer() {
     try {
         const wrap = document.getElementById('player-wrap');
         if (!wrap) return;
 
-        if (fallbackTimer) clearTimeout(fallbackTimer);
+        _stopPlayer();
+        const token = playerLoadToken;
 
         let loading = document.getElementById('player-loading');
         if (!loading) {
@@ -5396,29 +5469,28 @@ function _doLoadPlayer() {
         }
         loading.style.display = 'flex';
 
-        Array.from(wrap.children).forEach(child => {
-            if (child.id !== 'player-loading') child.remove();
-        });
+        const allPlayers = _getAllPlayers();
 
-        const basePlayers = currentModalType === 'tv' ? TV_PLAYERS : MOVIE_PLAYERS;
-        const allPlayers = [...basePlayers, ...currentCustomPlayers];
-        
-        if (isNaN(currentPlayer) || currentPlayer >= allPlayers.length || currentPlayer < 0) currentPlayer = 0;
+        // Невалідний або вимкнений адміном плеєр → перший увімкнений
+        if (isNaN(currentPlayer) || currentPlayer >= allPlayers.length || currentPlayer < 0 || !_isPlayerEnabled(allPlayers[currentPlayer])) {
+            const first = _nextActiveIdx(-1, false);
+            if (first < 0) { _showNoPlayersMessage(wrap, loading); return; }
+            currentPlayer = first;
+        }
         const p = allPlayers[currentPlayer];
+        _highlightPlayerTab();
 
         // ⏱️ 7-СЕКУНДНИЙ ТАЙМЕР АВТО-ПЕРЕХОДУ
         fallbackTimer = setTimeout(() => {
             console.warn(`Сервер "${p.name}" не відповів за 7 секунд. Перемикання...`);
-            showToast(`Сервер не відповідає. Переключаємо...`);
-            const nextIdx = (currentPlayer + 1) % allPlayers.length;
-            switchPlayer(nextIdx);
+            _autoNextPlayer(token, 'Сервер не відповідає. Переключаємо...');
         }, 7000);
 
-        // 🛡️ ПЕРЕВІРКА: Показуємо заставку ТІЛЬКИ якщо вона увімкнена в адмінці, і юзер НЕ Premium / НЕ Адмін
+        // 🛡️ Заставка: тільки якщо увімкнена в адмінці, задане посилання, і юзер НЕ Premium / НЕ Адмін
         const isVIP = (typeof currentUserSubscribed !== 'undefined' && currentUserSubscribed);
         const isAdmin = (typeof currentUserRole !== 'undefined' && currentUserRole === 'admin');
 
-        if (playerAdsEnabled && !isVIP && !isAdmin) {
+        if (playerAdsEnabled && playerAdLink && /^https?:\/\//i.test(playerAdLink) && !isVIP && !isAdmin) {
             const adOverlay = document.createElement('div');
             adOverlay.id = 'player-ad-overlay';
             adOverlay.style.cssText = 'position:absolute;inset:0;z-index:20;background:rgba(0,0,0,0.85);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;';
@@ -5426,13 +5498,8 @@ function _doLoadPlayer() {
                 <div style="background:var(--accent);color:#fff;padding:12px 26px;border-radius:30px;font-weight:bold;font-size:15px;box-shadow:0 0 20px rgba(229,9,20,0.6);margin-bottom:8px;">▶ Натисніть для запуску</div>
                 <div style="color:#aaa;font-size:12px;">Клацніть, щоб відкрити плеєр</div>
             `;
-
             adOverlay.onclick = () => {
-                const monetagDirectLink = 'https://your-monetag-direct-link.com'; 
-
-                if (monetagDirectLink && monetagDirectLink !== 'https://your-monetag-direct-link.com') {
-                    window.open(monetagDirectLink, '_blank');
-                }
+                window.open(playerAdLink, '_blank', 'noopener');
                 adOverlay.remove();
             };
             wrap.appendChild(adOverlay);
@@ -5440,228 +5507,194 @@ function _doLoadPlayer() {
 
         // --- МУЛЬТИПОШУК ПЛЕЄР (з автоембедом) ---
         if (p.id === 'multisearch') {
-            let title = document.querySelector('.m-info-t') ? document.querySelector('.m-info-t').textContent : 'Фільм';
-            let year = document.querySelector('.m-info-y') ? document.querySelector('.m-info-y').textContent : '';
+            clearTimeout(fallbackTimer); fallbackTimer = null;
+            const title = currentModalTitle || 'Фільм';
+            const year = currentModalYear || '';
 
             const searchDiv = document.createElement('div');
             searchDiv.id = 'multisearch-player';
             searchDiv.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;background:var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text);font-family:system-ui;overflow:auto;';
 
-            const loadingHtml = `<div style="text-align:center;max-width:600px;padding:40px;">
-                <div style="font-size:24px;margin-bottom:20px;font-weight:bold;">⚡ Агресивний пошук...</div>
+            searchDiv.innerHTML = `<div style="text-align:center;max-width:600px;padding:40px;">
+                <div style="font-size:24px;margin-bottom:20px;font-weight:bold;">⚡ Пошук джерел...</div>
                 <div style="margin-bottom:20px;font-size:14px;color:var(--muted);">
-                    Шукаємо EMBED: <strong>${escapeHtml(title)} ${year}</strong>
+                    Шукаємо: <strong>${escapeHtml(title)} ${escapeHtml(year)}</strong>
                 </div>
                 <div style="margin:30px 0;">
                     <div style="display:inline-block;width:50px;height:50px;border:4px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite;"></div>
                 </div>
                 <div style="font-size:12px;color:var(--dim);">Спроба прямого завантаження з вільних сайтів...</div>
                 <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);">
-                    <button onclick="switchPlayer(${(currentPlayer + 1) % allPlayers.length})" style="padding:10px 20px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;">Пропустити</button>
+                    <button onclick="skipPlayer()" style="padding:10px 20px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;">Пропустити</button>
                 </div>
             </div>
             <style>@keyframes spin { to { transform: rotate(360deg); } }</style>`;
-
-            searchDiv.innerHTML = loadingHtml;
             wrap.appendChild(searchDiv);
-            clearTimeout(fallbackTimer);
 
-            // ПАРАЛЕЛЬНА спроба автоембеду + пошук джерел
             (async () => {
                 try {
                     const sources = await autoDetectMovieSources(title, currentModalId, year, currentImdbId);
+                    if (token !== playerLoadToken) return;
 
-                    // Спробуємо АВТОМАТИЧНИЙ EMBED
-                    const embedSuccess = await tryAutoEmbed(sources, wrap, loading);
+                    const embedSuccess = await tryAutoEmbed(sources, wrap, loading, token);
+                    if (token !== playerLoadToken) return;
 
                     if (embedSuccess) {
-                        // Успіх! Embed загрузився
                         console.log('✅ EMBED успішно завантажено!');
                         searchDiv.remove();
                         return;
                     }
 
-                    // Якщо embed не сработав - показуємо ручні джерела
-                    console.log('⚠️ Автоембед не сработав, показуємо ручний пошук');
-
-                    const sourcesDiv = document.getElementById('multisearch-sources') || searchDiv;
-                    sourcesDiv.innerHTML = `
+                    console.log('⚠️ Автоембед не спрацював, показуємо ручний пошук');
+                    searchDiv.innerHTML = `
                         <div style="text-align:center;max-width:600px;padding:40px;">
-                            <div style="font-size:20px;margin-bottom:20px;font-weight:bold;">❌ Автоембед не сработав</div>
+                            <div style="font-size:20px;margin-bottom:20px;font-weight:bold;">❌ Автоматично знайти не вдалося</div>
                             <div style="margin-bottom:20px;font-size:14px;color:var(--muted);">
-                                Спроба знайти: <strong>${escapeHtml(title)} ${year}</strong>
+                                Шукали: <strong>${escapeHtml(title)} ${escapeHtml(year)}</strong>
                             </div>
                             <div style="font-size:12px;color:var(--dim);margin-bottom:20px;">
-                                Попробуй найти вручную на этих сайтах:
+                                Спробуйте знайти вручну на цих сайтах:
                             </div>
-                            <div id="multisearch-sources-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:20px;width:100%;">
-                                ${sources.map(source => `
-                                    <button onclick="tryMultiSearchSource(${currentModalId}, '${source.url.replace(/'/g, "\\'")}')"
-                                            style="padding:15px 10px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:6px;cursor:pointer;transition:0.3s;font-weight:bold;"
-                                            onmouseover="this.style.background='var(--accent)';this.style.color='#fff';"
-                                            onmouseout="this.style.background='var(--bg3)';this.style.color='var(--text)';">
-                                        ${source.icon}<br><small>${source.name}</small>
-                                    </button>
-                                `).join('')}
-                            </div>
+                            <div id="multisearch-sources-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:20px;width:100%;"></div>
                             <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);">
-                                <button onclick="switchPlayer(${(currentPlayer + 1) % allPlayers.length})" style="padding:10px 20px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;">Спробувати наступний плеєр</button>
+                                <button onclick="skipPlayer()" style="padding:10px 20px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;">Спробувати наступний плеєр</button>
                             </div>
-                        </div>
-                    `;
+                        </div>`;
+                    const list = searchDiv.querySelector('#multisearch-sources-list');
+                    (sources || []).forEach(source => {
+                        if (!source || !source.url) return;
+                        const btn = document.createElement('button');
+                        btn.style.cssText = 'padding:15px 10px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:6px;cursor:pointer;transition:0.3s;font-weight:bold;';
+                        btn.innerHTML = `${escapeHtml(source.icon || '🔗')}<br><small>${escapeHtml(source.name || '')}</small>`;
+                        btn.onmouseover = () => { btn.style.background = 'var(--accent)'; btn.style.color = '#fff'; };
+                        btn.onmouseout = () => { btn.style.background = 'var(--bg3)'; btn.style.color = 'var(--text)'; };
+                        btn.onclick = () => tryMultiSearchSource(currentModalId, source.url);
+                        list.appendChild(btn);
+                    });
                     loading.style.display = 'none';
-
                 } catch (e) {
                     console.error('❌ Помилка мультипошуку:', e);
-                    loading.style.display = 'none';
+                    if (token === playerLoadToken) loading.style.display = 'none';
                 }
             })();
-
             return;
         }
 
         // --- YOUTUBE ---
         if (p.id === 'youtube') {
-            let iframe = document.createElement('iframe');
+            const iframe = document.createElement('iframe');
             iframe.id = 'player-iframe';
             iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
             iframe.setAttribute('allowfullscreen', 'true');
             iframe.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:none;';
-            iframe.src = `https://www.youtube.com/embed/${p.youtubeId}?autoplay=1`;
-            
+            iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(p.youtubeId)}?autoplay=1`;
             wrap.appendChild(iframe);
-            iframe.onload = () => { clearTimeout(fallbackTimer); loading.style.display = 'none'; };
+            iframe.onload = () => {
+                if (token !== playerLoadToken) return;
+                clearTimeout(fallbackTimer); fallbackTimer = null;
+                loading.style.display = 'none';
+            };
             return;
         }
 
         // --- RENDEX ---
         if (p.id === 'rendex') {
-            let dataType = currentImdbId ? 'imdb' : (currentModalType === 'tv' ? 'series' : 'movie');
-            let dataId = currentImdbId || currentModalId;
+            const dataType = currentImdbId ? 'imdb' : (currentModalType === 'tv' ? 'series' : 'movie');
+            const dataId = currentImdbId || currentModalId;
 
             const ins = document.createElement('ins');
             ins.setAttribute('data-publisher-id', RENDEX_PUB_ID);
             ins.setAttribute('data-type', dataType);
             ins.setAttribute('data-id', dataId);
-            if (currentModalType === 'tv') ins.setAttribute('data-season', currentSeason);
+            if (currentModalType === 'tv') {
+                ins.setAttribute('data-season', currentSeason);
+                ins.setAttribute('data-episode', currentEpisode);
+            }
             ins.setAttribute('data-design', '1');
             ins.setAttribute('data-width', '100%');
             ins.setAttribute('data-height', '100%');
-
             wrap.appendChild(ins);
 
-            // Перевіряємо через 3с чи SDK справді відрендерив плеєр
-            setTimeout(() => {
+            // Через 3с перевіряємо, чи SDK справді відрендерив плеєр
+            playerTimers.push(setTimeout(() => {
+                if (token !== playerLoadToken) return;
                 loading.style.display = 'none';
-                const hasContent = ins.children.length > 0 || ins.shadowRoot ||
-                    wrap.querySelectorAll('iframe,video').length > 0;
+                const hasContent = ins.children.length > 0 || ins.shadowRoot || ins.querySelector('iframe,video');
                 if (!hasContent) {
                     console.warn('⚠️ Rendex SDK не відрендерив плеєр — переключаємо...');
-                    clearTimeout(fallbackTimer);
-                    const allP = [...(currentModalType === 'tv' ? TV_PLAYERS : MOVIE_PLAYERS), ...currentCustomPlayers];
-                    const nextIdx = (currentPlayer + 1) % allP.length;
-                    switchPlayer(nextIdx);
+                    _autoNextPlayer(token, 'Плеєр не відповідає. Переключаємо...');
                 } else {
-                    clearTimeout(fallbackTimer);
+                    clearTimeout(fallbackTimer); fallbackTimer = null;
                 }
-            }, 3000);
+            }, 3000));
             return;
         }
 
         // --- IFRAME (Collaps, VidSrc тощо) ---
         let src = '';
         try {
-            if (p.url) {
-                src = typeof p.url === 'function' ? p.url(currentModalId, currentImdbId, currentSeason, currentEpisode) : p.url;
-                if (!src || typeof src !== 'string' || !src.startsWith('http')) {
-                    console.error(`❌ ПОМИЛКА: Плеєр "${p.name}" повернув невалідний URL:`, src);
-                    throw new Error('Invalid player URL');
-                }
-            }
-        } catch(urlErr) {
+            if (p.url) src = typeof p.url === 'function' ? p.url(currentModalId, currentImdbId, currentSeason, currentEpisode) : p.url;
+        } catch (urlErr) {
             console.error(`❌ Помилка отримання URL для плеєра "${p.name}":`, urlErr);
-            // Спробуємо наступний плеєр
-            const nextIdx = (currentPlayer + 1) % allPlayers.length;
-            console.log(`⚠️ Переміщаємось на плеєр #${nextIdx}`);
-            switchPlayer(nextIdx);
+            src = '';
+        }
+        if (!src || typeof src !== 'string' || !/^https?:\/\//i.test(src)) {
+            console.error(`❌ Плеєр "${p.name}" повернув невалідний URL:`, src);
+            _autoNextPlayer(token, '');
             return;
         }
 
-        if (!src) {
-            console.error(`❌ ПОМИЛКА: URL плеєра "${p.name}" є порожнім`);
-            const nextIdx = (currentPlayer + 1) % allPlayers.length;
-            switchPlayer(nextIdx);
-            return;
-        }
-
-        let iframe = document.createElement('iframe');
+        const iframe = document.createElement('iframe');
         iframe.id = 'player-iframe';
         iframe.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture; web-share');
         iframe.setAttribute('allowfullscreen', 'true');
         iframe.setAttribute('webkitallowfullscreen', 'true');
         iframe.setAttribute('mozallowfullscreen', 'true');
-        iframe.setAttribute('referrerpolicy', 'no-referrer');
+        // Collaps перевіряє домен сайту — йому referrer потрібен; іншим не передаємо
+        iframe.setAttribute('referrerpolicy', p.sendReferrer ? 'strict-origin-when-cross-origin' : 'no-referrer');
         iframe.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:none;';
-
         wrap.appendChild(iframe);
-        iframe.src = src;
 
         // Якщо onload не спрацював за 12с — просто ховаємо спінер
-        const iframeLoadTimeout = setTimeout(() => {
-            loading.style.display = 'none';
-        }, 12000);
+        playerTimers.push(setTimeout(() => {
+            if (token === playerLoadToken) loading.style.display = 'none';
+        }, 12000));
 
         iframe.onload = () => {
-            clearTimeout(iframeLoadTimeout);
-            clearTimeout(fallbackTimer);
+            if (token !== playerLoadToken) return;
+            clearTimeout(fallbackTimer); fallbackTimer = null;
             loading.style.display = 'none';
-            console.log(`✅ Плеєр "${p.name}" успішно завантажений`);
+            console.log(`✅ Плеєр "${p.name}" завантажений`);
         };
-
         iframe.onerror = () => {
             console.error(`❌ Помилка завантаження плеєра "${p.name}"`);
-            clearTimeout(iframeLoadTimeout);
-            showToast(`Плеєр не відповідає. Переключаємо...`);
-            const nextIdx = (currentPlayer + 1) % allPlayers.length;
-            switchPlayer(nextIdx);
+            _autoNextPlayer(token, 'Плеєр не відповідає. Переключаємо...');
         };
+        iframe.src = src;
 
-    } catch(e) { console.error('❌ Критична помилка в _doLoadPlayer:', e); }
+    } catch (e) { console.error('❌ Критична помилка в _doLoadPlayer:', e); }
 }
+
+// Ручний вибір плеєра користувачем
 function switchPlayer(idx) {
     try {
-        if (brokenPlayers.has(idx)) return;
-
-        // 🎬 ПЕРЕВІРЯЄМО ЧИ ПЛЕЄР НЕ ВИМКНЕНО
-        const basePlayers = currentModalType === 'tv' ? TV_PLAYERS : MOVIE_PLAYERS;
-        const allPlayers = [...basePlayers, ...currentCustomPlayers];
+        idx = parseInt(idx, 10);
+        const allPlayers = _getAllPlayers();
         const player = allPlayers[idx];
+        if (!player) return;
 
-        if (player && disabledPlayers.includes(player.id)) {
-            console.warn(`❌ Плеєр "${player.name}" вимкнено адміном!`);
-            showToast(`❌ Плеєр "${player.name}" вимкнено адміном. Спробуємо наступний...`);
-
-            // Переходимо на наступний активний плеєр
-            const activePlayers = getActivePlayers(allPlayers);
-            if (activePlayers.length === 0) {
-                showToast('❌ Немає активних плеєрів');
-                return;
-            }
-
-            const nextActive = activePlayers[0];
-            const nextIdx = allPlayers.findIndex(p => p.id === nextActive.id);
-            if (nextIdx >= 0) switchPlayer(nextIdx);
-            return;
+        if (!_isPlayerEnabled(player)) {
+            showToast(`❌ Плеєр "${player.name}" вимкнено адміном`);
+            const next = _nextActiveIdx(idx, false);
+            if (next < 0) { showToast('❌ Немає активних плеєрів'); return; }
+            idx = next;
         }
 
+        brokenPlayers.delete(idx); // користувач хоче спробувати ще раз
         currentPlayer = idx;
-        localStorage.setItem('kb_pref_srv', idx);
-        document.querySelectorAll('.player-tab').forEach((b, i) => {
-            if (i === idx) b.classList.add('act');
-            else b.classList.remove('act');
-        });
+        try { localStorage.setItem('kb_pref_srv', idx); } catch (e) {}
         _doLoadPlayer();
-    } catch(e) {}
+    } catch (e) { console.error('switchPlayer:', e); }
 }
 
 function changeSeason(s) {
@@ -5718,7 +5751,7 @@ async function enhanceMovieData(movieId, type, baseData) {
         if (title && siteLang !== 'en') {
             console.log(`🌍 Шукаємо переклад назви для ${siteLang}...`);
             if (baseData.translations && baseData.translations.translations) {
-                const translationObj = baseData.translations.translations.find(t => t.iso_3166_1.toLowerCase() === siteLang);
+                const translationObj = baseData.translations.translations.find(t => t.iso_639_1 && t.iso_639_1.toLowerCase() === siteLang);
                 if (translationObj && translationObj.data && translationObj.data.title) {
                     result.title = translationObj.data.title;
                 }
@@ -5735,10 +5768,13 @@ async function enhanceMovieData(movieId, type, baseData) {
 // Оновити UI з новими даними
 function updateMovieDataUI(title, desc, posterPath) {
     try {
-        const titleEl = document.querySelector('.m-info-t');
-        const descEl = document.querySelector('.m-info-d');
+        const titleEl = document.querySelector('#movie-modal .m-title');
+        const descEl = document.querySelector('#movie-modal .m-desc');
 
-        if (titleEl && title) titleEl.textContent = title;
+        if (titleEl && title && titleEl.firstChild && titleEl.firstChild.nodeType === 3) {
+            titleEl.firstChild.nodeValue = title + ' ';
+            currentModalTitle = title;
+        }
         if (descEl && desc) descEl.textContent = desc;
 
         // Оновити постер якщо є
@@ -5873,7 +5909,7 @@ async function autoDetectMovieSources(movieTitle, movieId, year, imdbId) {
 }
 
 // Спробувати завантажити embed з кількох джерел паралельно (з кількома варіантами для кожного)
-async function tryAutoEmbed(sources, wrap, loading) {
+async function tryAutoEmbed(sources, wrap, loading, token) {
     try {
         console.log('⚡ Спроба автоматичного завантаження embed...');
 
@@ -5900,6 +5936,7 @@ async function tryAutoEmbed(sources, wrap, loading) {
 
             // Спробуємо кожен варіант для цього джерела
             for (let variantIdx = 0; variantIdx < embedUrls.length; variantIdx++) {
+                if (token !== undefined && token !== playerLoadToken) return false; // плеєр уже змінено
                 const embedUrl = embedUrls[variantIdx];
 
                 try {
@@ -5950,6 +5987,7 @@ async function tryAutoEmbed(sources, wrap, loading) {
                     });
 
                     const loaded = await loadPromise;
+                    if (token !== undefined && token !== playerLoadToken) { iframe.remove(); return false; }
                     if (loaded) {
                         loading.style.display = 'none';
                         console.log(`🎉 EMBED успішно завантажено з ${source.name}!`);
@@ -5977,7 +6015,7 @@ async function downloadMovieOffline() {
     if (!currentUser) return openAuth('login');
 
     try {
-        const movieTitle = document.querySelector('.m-info-t')?.textContent || 'movie';
+        const movieTitle = currentModalTitle || 'movie';
         showToast('📥 Функція завантаження розробляється...');
         console.log(`📥 Завантаження: ${movieTitle} (ID: ${currentModalId})`);
 
@@ -6036,8 +6074,7 @@ function closeMovieModal(pushToHistory = true) {
     try {
         const modal = document.getElementById('movie-modal');
         if (modal) modal.classList.remove('open');
-        const iframe = document.getElementById('player-iframe');
-        if (iframe) iframe.src = '';
+        _stopPlayer(); // зупиняє таймери, iframe, Rendex і мультипошук
         if (pushToHistory && window.location.pathname !== '/') history.pushState(null, '', '/');
     } catch(e) {}
 }
@@ -6679,6 +6716,12 @@ function refreshCardFavButtons() {
 // 15. ВСТАНОВЛЕННЯ ДОДАТКА (PWA)
 // =====================================================================
 let deferredPrompt;
+// Реєстрація service worker (потрібен для встановлення як додаток і для офлайн-режиму)
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(err => console.warn('SW не зареєстровано:', err));
+    });
+}
 window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
@@ -7087,20 +7130,6 @@ async function loadUserFriends() {
     }
 }
 
-// Видалити друга
-async function removeFriend(friendUid) {
-    if (!currentUser) return;
-
-    try {
-        await db.collection('users').doc(currentUser.uid).collection('friends').doc(friendUid).delete();
-        console.log(`✅ Друг видалено`);
-        showToast('Друг видалено');
-        await loadUserFriends();
-    } catch(err) {
-        console.error('❌ Помилка видалення друга:', err);
-    }
-}
-
 // =====================================================================
 // 🔔 СИСТЕМА ПОВІДОМЛЕНЬ
 // =====================================================================
@@ -7488,11 +7517,13 @@ async function initNewFeatures() {
 }
 
 // Викликати при логіні
-firebase.auth().onAuthStateChanged(async (user) => {
-    if (user && typeof initNewFeatures === 'function') {
-        setTimeout(() => initNewFeatures(), 1000);
-    }
-});
+if (typeof firebase !== 'undefined' && firebase.auth) {
+    firebase.auth().onAuthStateChanged(async (user) => {
+        if (user && typeof initNewFeatures === 'function') {
+            setTimeout(() => initNewFeatures(), 1000);
+        }
+    });
+}
 
 // =====================================================================
 // ✨ НОВІ ФУНКЦІЇ: ТРЕНДИНГ, ДРУЗІ, РЕКОМЕНДАЦІЇ, WATCH PARTY
@@ -8575,37 +8606,11 @@ function openAdvancedSearch() {
 }
 
 // 5. NOTIFICATIONS
-let userNotifications = [];
 let notificationPreferences = {
     newReleases: true,
     favoriteGenres: [],
     favoriteActors: []
 };
-
-async function loadNotificationPreferences() {
-    if (!currentUser) return;
-
-    try {
-        const prefsDoc = await getDoc(doc(db, 'user_notification_prefs', currentUser.uid));
-        if (prefsDoc.exists()) {
-            notificationPreferences = prefsDoc.data();
-        }
-    } catch(e) {
-        console.error('Помилка при завантаженні переваг сповіщень:', e);
-    }
-}
-
-async function updateNotificationPreference(key, value) {
-    if (!currentUser) return;
-
-    try {
-        notificationPreferences[key] = value;
-        await setDoc(doc(db, 'user_notification_prefs', currentUser.uid), notificationPreferences);
-        showToast('Переваги оновлені');
-    } catch(e) {
-        console.error('Помилка при оновленні переваг:', e);
-    }
-}
 
 function openNotificationSettings() {
     const modal = document.createElement('div');
@@ -8847,12 +8852,14 @@ function openReviewModal(movieId) {
 }
 
 // Завантажуємо плейлисти і переваги при вході користувача
-auth.onAuthStateChanged(user => {
-    if (user) {
-        loadUserPlaylists();
-        loadNotificationPreferences();
-    }
-});
+if (typeof auth !== 'undefined' && auth) {
+    auth.onAuthStateChanged(user => {
+        if (user) {
+            loadUserPlaylists();
+            loadNotificationPreferences();
+        }
+    });
+}
 
 </script>
 </body>
