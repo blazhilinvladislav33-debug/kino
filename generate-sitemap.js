@@ -25,7 +25,8 @@ const CATEGORIES = [
     { slug: 'movie', title: 'Каталог фільмів', desc: 'Фільми онлайн українською: фільтри за жанром, роком, країною та рейтингом.' },
     { slug: 'tv', title: 'Каталог серіалів', desc: 'Серіали онлайн українською: фільтри за жанром, роком, країною та рейтингом.' },
     { slug: 'animation', title: 'Мультфільми', desc: 'Мультфільми онлайн українською для дітей і дорослих.' },
-    { slug: 'top', title: 'Найкращі фільми', desc: 'Фільми з найвищим рейтингом глядачів.' }
+    { slug: 'top', title: 'Найкращі фільми', desc: 'Фільми з найвищим рейтингом глядачів.' },
+    { slug: 'classic', title: 'Класика кіно', desc: 'Класичні фільми до 2000 року з найвищим рейтингом.' }
 ];
 
 // Та сама транслітерація, що й на сайті (index.html → slugify)
@@ -56,6 +57,18 @@ function fetchTMDB(endpoint, page, extra = '') {
 }
 
 // HTML статичної сторінки фільму
+function crumbsFor(item) {
+    const parts = [{ name: 'КіноБаза', path: '/' }];
+    if (item.type === 'category') { parts.push({ name: item.title, path: item.path }); return parts; }
+    if (item.type === 'tv') parts.push({ name: 'Серіали', path: '/category/tv' });
+    else {
+        const g = (item.genres || []).map(id => GENRE_BY_ID[id]).find(Boolean);
+        parts.push(g ? { name: g.name, path: `/category/${g.slug}` } : { name: 'Фільми', path: '/category/movie' });
+    }
+    parts.push({ name: item.title, path: item.path });
+    return parts;
+}
+
 function stubHtml(item) {
     const isTv = item.type === 'tv';
     const isCat = item.type === 'category';
@@ -96,10 +109,12 @@ function stubHtml(item) {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e50914">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbsFor(item).map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE_URL + c.path })) }).replace(/</g, '\\u003c')}</script>
 <style>body{margin:0;background:#0d0d0d;color:#eee;font-family:system-ui,sans-serif}main{max-width:820px;margin:0 auto;padding:24px}img{max-width:200px;border-radius:8px;float:left;margin:0 20px 12px 0}a{color:#e50914}</style>
 </head>
 <body>
 <main>
+<nav style="font-size:13px;color:#888">${crumbsFor(item).slice(0, -1).map(c => `<a href="${c.path}" style="color:#888">${esc(c.name)}</a>`).join(' › ')} ›</nav>
 <h1>${esc(item.title + year)}</h1>
 ${item.poster ? `<img src="${IMG}w300${item.poster}" alt="${esc(item.title)}" width="200">` : ''}
 <p>${esc(item.overview || '')}</p>
@@ -193,8 +208,10 @@ function writePages(items, rootDir) {
     CATEGORIES.forEach(c => {
         const dir = path.join(rootDir, 'category', c.slug);
         fs.mkdirSync(dir, { recursive: true });
-        const pool = c.slug === 'tv' ? items.filter(o => o.type === 'tv') : c.slug === 'animation' ? (byGenre[16] || []) : items.filter(o => o.type === 'movie');
-        const top = [...pool].sort((a, b) => c.slug === 'top' ? (b.rating - a.rating) : (b.votes - a.votes)).filter(o => c.slug !== 'top' || o.votes > 1000).slice(0, 40);
+        let pool = c.slug === 'tv' ? items.filter(o => o.type === 'tv') : c.slug === 'animation' ? (byGenre[16] || []) : items.filter(o => o.type === 'movie');
+        if (c.slug === 'classic') pool = pool.filter(o => o.year && Number(o.year) <= 2000);
+        const byRating = c.slug === 'top' || c.slug === 'classic';
+        const top = [...pool].sort((a, b) => byRating ? (b.rating - a.rating) : (b.votes - a.votes)).filter(o => !byRating || o.votes > 1000).slice(0, 40);
         fs.writeFileSync(path.join(dir, 'index.html'), stubHtml({ id: 0, type: 'category', title: c.title, overview: c.desc, path: `/category/${c.slug}`, poster: '', backdrop: '', votes: 0, related: top }));
     });
     items.forEach(it => {
@@ -214,6 +231,7 @@ function sitemapXml(items) {
         { loc: `${SITE_URL}/category/tv`, priority: '0.9' },
         { loc: `${SITE_URL}/category/animation`, priority: '0.8' },
         { loc: `${SITE_URL}/category/top`, priority: '0.8' },
+        { loc: `${SITE_URL}/category/classic`, priority: '0.7' },
         ...GENRES.map(g => ({ loc: `${SITE_URL}/category/${g.slug}`, priority: '0.8' })),
         ...items.map(it => ({ loc: SITE_URL + it.path, priority: '0.7', it }))
     ];

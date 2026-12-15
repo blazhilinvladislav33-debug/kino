@@ -659,7 +659,7 @@
         <div class="page-header">
           <div>
             <div class="page-title">Сторінки сайту</div>
-            <div class="page-sub">Редагуйте контент Про нас, Контакти, Умови, DMCA — посилання у футері сайту</div>
+            <div class="page-sub">Редагуйте контент Про нас, Контакти, Умови, DMCA, Конфіденційність — посилання у футері сайту (адреси /page/...)</div>
           </div>
         </div>
         <div class="slots-guide">
@@ -668,6 +668,7 @@
             <div class="pages-tab" onclick="switchPageTab('contacts',this)">Контакти</div>
             <div class="pages-tab" onclick="switchPageTab('terms',this)">Умови</div>
             <div class="pages-tab" onclick="switchPageTab('dmca',this)">DMCA</div>
+            <div class="pages-tab" onclick="switchPageTab('privacy',this)">Конфіденційність</div>
           </div>
           <div class="page-editor active" id="pe-about">
             <div class="form-group"><label>Заголовок сторінки</label><input type="text" id="pt-about" placeholder="Про нас"></div>
@@ -692,6 +693,12 @@
             <div class="form-group"><label>Контент (підтримується HTML)</label><textarea id="pc-dmca" placeholder="Текст сторінки..."></textarea></div>
             <div class="form-hint" style="margin-bottom:14px;">HTML теги: &lt;p&gt; &lt;h2&gt; &lt;h3&gt; &lt;ul&gt; &lt;li&gt; &lt;a href="..."&gt; &lt;b&gt; &lt;br&gt;</div>
             <button class="page-save-btn" onclick="savePage('dmca')">Зберегти</button>
+          </div>
+          <div class="page-editor" id="pe-privacy">
+            <div class="form-group"><label>Заголовок сторінки</label><input type="text" id="pt-privacy" placeholder="Політика конфіденційності"></div>
+            <div class="form-group"><label>Контент (підтримується HTML). Порожнє поле — на сайті показується стандартний текст політики</label><textarea id="pc-privacy" placeholder="Текст сторінки..."></textarea></div>
+            <div class="form-hint" style="margin-bottom:14px;">HTML теги: &lt;p&gt; &lt;h2&gt; &lt;h3&gt; &lt;ul&gt; &lt;li&gt; &lt;a href="..."&gt; &lt;b&gt; &lt;br&gt;</div>
+            <button class="page-save-btn" onclick="savePage('privacy')">Зберегти</button>
           </div>
         </div>
       </div>
@@ -1540,7 +1547,7 @@
 
   function loadPagesData() {
     if (!db) return;
-    ['about','contacts','terms','dmca'].forEach(id => {
+    ['about','contacts','terms','dmca','privacy'].forEach(id => {
       db.collection('pages').doc(id).get().then(doc => {
         if (!doc.exists) return;
         const d = doc.data();

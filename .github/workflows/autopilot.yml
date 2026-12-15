@@ -20,6 +20,9 @@ jobs:
           node-version: '24'
           
       - name: Запуск ШІ журналіста
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
         run: node generate-collections.js
         
       - name: Збереження нової статті на сайт
@@ -27,5 +30,6 @@ jobs:
           git config --global user.name 'AI-Journalist'
           git config --global user.email 'ai@kinobaza.site'
           git add collections.json
-          git diff --quiet && git diff --staged --quiet || git commit -m "🤖 Нова стаття від ШІ"
+          git diff --staged --quiet || git commit -m "🤖 Нова добірка"
+          git pull --rebase origin main || true
           git push

@@ -366,6 +366,65 @@
     .m-ext-chip.rt { background:#fa320a; color:#fff; }
     .m-ext-chip.mc { background:#66cc33; color:#000; }
     .m-ext-chip.kb { background:var(--accent); color:#fff; }
+
+    /* ===== Новий пошук ===== */
+    body.sov-lock { overflow: hidden; }
+    body.sov-lock #cookie-banner { display: none !important; }
+    .sov { position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,.72); backdrop-filter: blur(6px); display: none; align-items: flex-start; justify-content: center; padding: 6vh 16px 16px; }
+    .sov.open { display: flex; }
+    .sov-panel { width: 100%; max-width: 920px; max-height: 86vh; display: flex; flex-direction: column; background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.5); overflow: hidden; }
+    .sov-top { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .sov-back { display: none; background: none; border: none; color: var(--text); font-size: 24px; cursor: pointer; padding: 4px 8px; }
+    .sov-field { flex: 1; display: flex; align-items: center; gap: 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 0 12px; color: var(--muted); }
+    .sov-field:focus-within { border-color: var(--accent); }
+    #sov-in { flex: 1; min-width: 0; background: none; border: none; outline: none; color: var(--text); font-size: 17px; padding: 13px 0; font-family: inherit; }
+    #sov-in::-webkit-search-cancel-button { display: none; }
+    .sov-ic { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 6px; border-radius: 8px; display: flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; }
+    .sov-ic:hover { color: var(--text); background: rgba(255,255,255,.06); }
+    #sov-mic.rec { color: #fff; background: var(--accent); animation: sovPulse 1s infinite; }
+    @keyframes sovPulse { 50% { box-shadow: 0 0 0 6px rgba(229,9,20,.25); } }
+    .sov-kbd { font-size: 11px; color: var(--dim); border: 1px solid var(--border); border-radius: 6px; padding: 3px 7px; }
+    .sov-tabs { display: flex; gap: 6px; padding: 10px 16px 0; overflow-x: auto; scrollbar-width: none; }
+    .sov-tab { background: var(--bg3); border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 7px 14px; font-size: 13px; cursor: pointer; white-space: nowrap; font-family: inherit; }
+    .sov-tab small { opacity: .7; margin-left: 4px; }
+    .sov-tab.act { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .sov-body { overflow-y: auto; padding: 6px 16px 20px; -webkit-overflow-scrolling: touch; }
+    .sov-sec { margin-top: 14px; }
+    .sov-h { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 10px; }
+    .sov-link { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 12px; text-transform: none; }
+    .sov-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sov-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 7px 12px; font-size: 13px; cursor: pointer; text-decoration: none; }
+    .sov-chip:hover { border-color: var(--accent); }
+    .sov-chip button { background: none; border: none; color: var(--dim); cursor: pointer; font-size: 15px; padding: 0 0 0 2px; }
+    .sov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+    .sov-people { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+    .sov-person { flex: 0 0 92px; background: none; border: none; color: var(--text); cursor: pointer; text-align: center; font-family: inherit; padding: 0; }
+    .sov-person img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 6px; border: 2px solid transparent; }
+    .sov-person:hover img { border-color: var(--accent); }
+    .sov-person b { display: block; font-size: 12px; line-height: 1.3; }
+    .sov-person small { display: block; font-size: 11px; color: var(--dim); margin-top: 2px; line-height: 1.3; }
+    .sov-empty { text-align: center; color: var(--muted); padding: 50px 10px; font-size: 15px; line-height: 1.7; }
+    .sov-empty small { color: var(--dim); }
+    .sov-more { display: block; width: 100%; margin-top: 18px; background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 13px; font-size: 14px; cursor: pointer; font-family: inherit; }
+    .sov-more:hover { border-color: var(--accent); }
+    @media (max-width: 700px) {
+      .sov { padding: 0; background: var(--bg2); backdrop-filter: none; }
+      .sov-panel { max-width: none; max-height: none; height: 100%; border: none; border-radius: 0; box-shadow: none; }
+      .sov-top { padding: 10px 10px 10px 4px; padding-top: max(10px, env(safe-area-inset-top)); }
+      .sov-back { display: block; }
+      .sov-kbd { display: none; }
+      #sov-in { font-size: 16px; } /* без автозуму на iPhone */
+      .sov-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .sov-body { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+    }
+    /* Банер cookie на телефоні — над нижнім меню, щоб не перекривати кнопки */
+    @media (max-width: 768px) {
+      #cookie-banner { bottom: calc(64px + env(safe-area-inset-bottom)) !important; left: 8px !important; right: 8px !important; border-radius: 12px; border: 1px solid #333 !important; padding: 12px 14px !important; }
+      #cookie-banner p { min-width: 0 !important; font-size: 12px !important; }
+    }
+    .m-crumbs { font-size:12px; color:var(--muted); margin-bottom:6px; }
+    .m-crumbs a { color:var(--muted); text-decoration:none; }
+    .m-crumbs a:hover { color:var(--accent); }
     .m-ext-chip.kb small { opacity:.8; font-weight:400; }
     .ur-pick { display:flex; align-items:center; gap:2px; margin-bottom:8px; flex-wrap:wrap; }
     .ur-pick button { background:none; border:none; color:var(--dim); font-size:20px; cursor:pointer; padding:0 1px; line-height:1; }
@@ -3282,7 +3341,7 @@
 <!-- COOKIE BANNER -->
 <div id="cookie-banner" style="display:none; position:fixed; bottom:0; left:0; right:0; background:rgba(20,20,20,0.95); padding:15px 20px; z-index:99999; border-top:1px solid #333; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
   <p style="font-size:12px; color:#ccc; margin:0; flex:1; min-width:250px;">
-    Цей сайт використовує файли cookie для покращення користувацького досвіду, збору аналітики та персоналізації контенту. Продовжуючи користуватися сайтом, ви погоджуєтесь з нашою політикою використання cookie.
+    Цей сайт використовує файли cookie для покращення користувацького досвіду, збору аналітики та персоналізації контенту. Продовжуючи користуватися сайтом, ви погоджуєтесь з нашою <a href="/page/privacy" onclick="openPage('privacy');return false;" style="color:#fff;">політикою конфіденційності</a>.
   </p>
   <button onclick="acceptCookies()" style="background:var(--accent); color:#fff; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:13px;">
     Зрозуміло
@@ -3317,7 +3376,7 @@
         <svg class="srch-icon" viewBox="0 0 24 24">
           <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
         </svg>
-        <input type="text" id="si" data-i18n-ph="search_ph" placeholder="Пошук фільмів, серіалів..." autocomplete="off" spellcheck="false" oninput="handleSrch(event)" onkeydown="acKeydown(event)" onfocus="acFocus()" onblur="setTimeout(hideAutocomplete,200)">
+        <input type="text" id="si" readonly onclick="openSearch(this.value)" data-i18n-ph="search_ph" placeholder="Пошук фільмів, серіалів..." autocomplete="off" spellcheck="false" oninput="handleSrch(event)" onkeydown="acKeydown(event)" onfocus="openSearch(this.value);this.blur()" onblur="setTimeout(hideAutocomplete,200)">
       </div>
       <div id="ac-drop"></div>
     </div>
@@ -3670,10 +3729,11 @@
     </div>
     <div class="ft-col">
       <h4 data-i18n="ft_serv">Сервіс</h4>
-      <a href="#" onclick="openPage('about');return false;">Про нас</a>
-      <a href="#" onclick="openPage('contacts');return false;">Контакти</a>
-      <a href="#" onclick="openPage('terms');return false;">Умови</a>
-      <a href="#" onclick="openPage('dmca');return false;">DMCA</a>
+      <a href="/page/about" onclick="openPage('about');return false;">Про нас</a>
+      <a href="/page/contacts" onclick="openPage('contacts');return false;">Контакти</a>
+      <a href="/page/terms" onclick="openPage('terms');return false;">Умови</a>
+      <a href="/page/dmca" onclick="openPage('dmca');return false;">DMCA</a>
+      <a href="/page/privacy" onclick="openPage('privacy');return false;">Конфіденційність</a>
     </div>
   </div>
   <div style="max-width:1600px;margin:0 auto;">
@@ -3859,6 +3919,30 @@
     <p style="color:var(--muted);font-size:13px;margin-bottom:20px;" id="pin-desc">Введіть 4-значний PIN-код безпеки</p>
     <input type="password" id="pin-input" maxlength="4" style="font-size:24px;text-align:center;letter-spacing:12px;width:140px;padding:10px;background:var(--bg3);border:1px solid var(--border);color:#fff;border-radius:8px;outline:none;" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
     <button class="btn-full" onclick="submitPin()" style="margin-top:20px;">Підтвердити</button>
+  </div>
+</div>
+
+
+<!-- НОВИЙ ПОШУК -->
+<div id="sov" class="sov" role="dialog" aria-label="Пошук" onclick="if(event.target===this)closeSearch()">
+  <div class="sov-panel">
+    <div class="sov-top">
+      <button class="sov-back" onclick="closeSearch()" aria-label="Закрити">←</button>
+      <div class="sov-field">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="sov-in" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Фільм, серіал або актор…" oninput="sovInput()" onkeydown="sovKey(event)">
+        <button id="sov-clear" class="sov-ic" style="display:none" aria-label="Очистити" onclick="const i=document.getElementById('sov-in');i.value='';sovInput();i.focus()">×</button>
+        <button id="sov-mic" class="sov-ic" aria-label="Голосовий пошук" onclick="sovVoice()">🎤</button>
+      </div>
+      <span class="sov-kbd">Esc</span>
+    </div>
+    <div class="sov-tabs" id="sov-tabs" style="display:none">
+      <button class="sov-tab act" data-f="all" onclick="sovSetFilter('all')">Усе <small></small></button>
+      <button class="sov-tab" data-f="movie" onclick="sovSetFilter('movie')">Фільми <small></small></button>
+      <button class="sov-tab" data-f="tv" onclick="sovSetFilter('tv')">Серіали <small></small></button>
+      <button class="sov-tab" data-f="person" onclick="sovSetFilter('person')">Актори <small></small></button>
+    </div>
+    <div class="sov-body" id="sov-body"></div>
   </div>
 </div>
 
@@ -4347,7 +4431,7 @@ function initFirestore() {
   }
   
   try {
-      ['about','contacts','terms','dmca'].forEach(id => {
+      ['about','contacts','terms','dmca','privacy'].forEach(id => {
           db.collection('pages').doc(id).onSnapshot(doc => {
               if (doc.exists) pagesCache[id] = doc.data();
           }, () => {});
@@ -4816,7 +4900,7 @@ function card(m, badge) {
     let isFav = false;
     try { isFav = isFavorite(m.id); } catch(e) {}
 
-    const poster = m.poster_path ? `<img class="c-poster" src="${IMG}w300${m.poster_path}" alt="${escapeHtml(title)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : '';
+    const poster = m.poster_path ? `<img class="c-poster" src="${IMG}w342${m.poster_path}" srcset="${IMG}w185${m.poster_path} 185w, ${IMG}w342${m.poster_path} 342w" sizes="(max-width: 600px) 31vw, (max-width: 1100px) 20vw, 190px" alt="${escapeHtml(title)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : '';
     const ph = m.poster_path ? `<div class="c-ph" style="display:none">🎬</div>` : `<div class="c-ph">🎬</div>`;
     const badgeHtml = badge ? `<div class="c-badge ${badge.cls}">${badge.txt}</div>` : '';
 
@@ -4964,20 +5048,75 @@ function clearSearch() {
     showHome();
 }
 
-function openPage(id) {
+// Текст за замовчуванням, поки адмін не заповнив сторінку в адмінці («Сторінки сайту»)
+const DEFAULT_PAGES = {
+    privacy: { title: 'Політика конфіденційності', content: `
+<h2>Політика конфіденційності</h2>
+<p>Ця політика пояснює, які дані збирає сайт КіноБаза і як вони використовуються.</p>
+<h3>Які дані ми збираємо</h3>
+<ul>
+<li><b>Дані акаунта</b> — ім'я та email, якщо ви реєструєтесь. Вони зберігаються в Google Firebase і потрібні для входу, бібліотеки, списків і відгуків.</li>
+<li><b>Ваша активність на сайті</b> — бібліотека, прогрес перегляду, оцінки й відгуки, історія пошуку (для зареєстрованих користувачів).</li>
+<li><b>Технічні дані</b> — налаштування сайту зберігаються у вашому браузері (localStorage), а анонімна статистика відвідувань допомагає покращувати сайт.</li>
+</ul>
+<h3>Файли cookie та реклама</h3>
+<p>Сайт показує рекламу, зокрема через Google AdSense. Google та його партнери можуть використовувати файли cookie, щоб показувати рекламу з урахуванням ваших відвідувань цього та інших сайтів. Вимкнути персоналізовану рекламу можна в <a href="https://adssettings.google.com" target="_blank" rel="noopener">налаштуваннях реклами Google</a>.</p>
+<h3>Сторонні сервіси</h3>
+<p>Дані про фільми надає The Movie Database (TMDB), трейлери — YouTube. Ці сервіси мають власні політики конфіденційності.</p>
+<h3>Ваші права</h3>
+<p>Ви можете змінити або видалити свої дані та акаунт, написавши нам через сторінку <a href="/page/contacts" onclick="openPage('contacts');return false;">Контакти</a>.</p>
+<p>Ми можемо оновлювати цю політику; актуальна версія завжди доступна на цій сторінці.</p>` }
+};
+const PAGE_IDS = ['about', 'contacts', 'terms', 'dmca', 'privacy'];
+
+// «Хлібні крихти»: Головна › Жанр › Фільм (+ розмітка BreadcrumbList для Google)
+function _breadcrumbParts(type, data, title) {
+    const parts = [{ name: 'КіноБаза', path: '/' }];
+    if (type === 'tv') parts.push({ name: 'Серіали', path: '/category/tv' });
+    else {
+        const g = (data.genres || []).map(x => Object.entries(GENRE_SLUGS).find(([, v]) => v.id === x.id)).find(Boolean);
+        parts.push(g ? { name: g[1].name, path: `/category/${g[0]}` } : { name: 'Фільми', path: '/category/movie' });
+    }
+    parts.push({ name: title, path: moviePath(type, data.id, title, data.original_title || data.original_name) });
+    return parts;
+}
+function _breadcrumbHtml(type, data, title) {
+    try {
+        const parts = _breadcrumbParts(type, data, title);
+        let el = document.getElementById('breadcrumb-schema');
+        if (!el) { el = document.createElement('script'); el.type = 'application/ld+json'; el.id = 'breadcrumb-schema'; document.head.appendChild(el); }
+        el.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+            itemListElement: parts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, item: 'https://kinobaza.site' + p.path })) });
+        return `<nav class="m-crumbs" aria-label="Навігація">${parts.slice(0, -1).map(p =>
+            `<a href="${p.path}" onclick="event.preventDefault();closeMovieModal();${p.path === '/' ? 'showHome()' : `history.replaceState(null,'','${p.path}');isAppReady=false;bootstrapApp()`}">${escapeHtml(p.name)}</a>`).join(' › ')} ›</nav>`;
+    } catch (e) { return ''; }
+}
+
+function openPage(id, pushToHistory = true) {
     try {
         const modal = document.getElementById('page-modal');
         const titleEl = document.getElementById('page-modal-title');
         const contentEl = document.getElementById('page-modal-content');
-        
-        if(!modal || !pagesCache[id]) return;
-        
-        titleEl.textContent = pagesCache[id].title || '';
-        contentEl.innerHTML = pagesCache[id].content || '';
+        const page = (pagesCache[id] && pagesCache[id].content) ? pagesCache[id] : DEFAULT_PAGES[id];
+        if (!modal || !page) return false;
+
+        titleEl.textContent = page.title || '';
+        contentEl.innerHTML = page.content || '';
         modal.classList.add('open');
-    } catch(e){}
+        try {
+            if (pushToHistory && location.pathname !== `/page/${id}`) history.pushState({ page: id }, '', `/page/${id}`);
+            const plain = String(page.content || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+            updatePageMeta(`${page.title} | КіноБаза`, plain.slice(0, 160), 'page', { path: `/page/${id}` });
+        } catch (e) {}
+        return true;
+    } catch(e){ return false; }
 }
-function closePage() { document.getElementById('page-modal').classList.remove('open'); }
+function closePage() {
+    document.getElementById('page-modal').classList.remove('open');
+    if (location.pathname.startsWith('/page/')) {
+        try { history.pushState(null, '', '/'); updatePageMeta('КіноБаза — Дивитись фільми онлайн безкоштовно', 'Безкоштовний онлайн-кінотеатр. Тисячі фільмів та серіалів у HD якості з українською озвучкою.', 'home'); } catch (e) {}
+    }
+}
 function closePopup() { document.getElementById('pop-ov').classList.remove('open'); }
 function openTrailer(key) {
     const ov = document.getElementById('trailer-ov');
@@ -5243,6 +5382,7 @@ if (typeof updateUserWatchingStatus === 'function') {
         ${backdropHtml}
         <div class="m-grad"></div>
         <div class="m-body">
+            ${_breadcrumbHtml(type, data, title)}
             <h1 class="m-title">${escapeHtml(title)} <span style="color:var(--muted);font-weight:400;">(${year})</span></h1>
             <div class="m-metas">
                 <span class="m-rat">★ ${rat}</span>
@@ -6480,7 +6620,7 @@ function doLogout() { try { if (auth) auth.signOut(); showHome(); } catch(e) {} 
 
 // Мобільне меню (низ)
 function updateBnav(active) { try { ['home','search','movies','tv','profile'].forEach(id => { const el = document.getElementById('mbn-'+id); if(el) el.classList.toggle('act', id === active); }); } catch(e) {} }
-function mbnSearch() { try { updateBnav('search'); window.scrollTo({top:0, behavior:'smooth'}); setTimeout(() => { const si = document.getElementById('si'); if(si){ si.focus(); si.select(); } }, 300); } catch(e) {} }
+function mbnSearch() { try { updateBnav('search'); openSearch(); } catch(e) {} }
 function handleBnavProfile() { try { if(typeof currentUser !== 'undefined' && currentUser) { showLibrary('fav'); updateBnav('profile'); } else { openAuth('login'); } } catch(e) {} }
 
 // =====================================================================
@@ -6661,7 +6801,7 @@ function renderLibraryGrid() {
 
     grid.innerHTML = items.map(m => {
         const mtype = m.type || 'movie';
-        const posterHtml = m.poster ? `<img class="c-poster" src="${IMG}w300${m.poster}" alt="${escapeHtml(m.title)}">` : `<div class="c-ph">🎬</div>`;
+        const posterHtml = m.poster ? `<img class="c-poster" src="${IMG}w342${m.poster}" srcset="${IMG}w185${m.poster} 185w, ${IMG}w342${m.poster} 342w" sizes="(max-width: 600px) 31vw, (max-width: 1100px) 20vw, 190px" alt="${escapeHtml(m.title)}" loading="lazy">` : `<div class="c-ph">🎬</div>`;
         let isFav = false; try { isFav = isFavorite(m.id); } catch(e){}
         
         let extraBadge = '';
@@ -6703,7 +6843,7 @@ function renderContinueWatching() {
     sec.style.display = 'block';
     grid.innerHTML = watchedItems.map(m => {
         const mtype = m.type || 'movie';
-        const posterHtml = m.poster ? `<img class="c-poster" src="${IMG}w300${m.poster}" alt="${escapeHtml(m.title)}">` : `<div class="c-ph">🎬</div>`;
+        const posterHtml = m.poster ? `<img class="c-poster" src="${IMG}w342${m.poster}" srcset="${IMG}w185${m.poster} 185w, ${IMG}w342${m.poster} 342w" sizes="(max-width: 600px) 31vw, (max-width: 1100px) 20vw, 190px" alt="${escapeHtml(m.title)}" loading="lazy">` : `<div class="c-ph">🎬</div>`;
         
         let epBadge = '';
         if (mtype === 'tv' && newEpisodes[m.id]) {
@@ -7086,6 +7226,204 @@ function getModalSkeletonHtml() {
     </div>`;
 }
 
+
+// =====================================================================
+// НОВИЙ ПОШУК: повноекранний на телефоні, панель на ПК
+// Живі результати з постерами, вкладки, актори, історія, популярне, голосовий пошук,
+// гарячі клавіші «/» і Ctrl+K
+// =====================================================================
+let sovIgnorePop = false, sovAfterPop = null;
+let sovOpen = false, sovFilter = 'all', sovSeq = 0, sovTimer = null, sovLast = { q: '', results: [], people: [] };
+
+function _sovRecent() { try { return JSON.parse(localStorage.getItem('kb_recent_searches') || '[]'); } catch (e) { return []; } }
+function _sovSaveRecent(q) {
+    q = String(q || '').trim(); if (q.length < 2) return;
+    const list = [q, ..._sovRecent().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 8);
+    try { localStorage.setItem('kb_recent_searches', JSON.stringify(list)); } catch (e) {}
+}
+function sovClearRecent() { try { localStorage.removeItem('kb_recent_searches'); } catch (e) {} _sovIdle(); }
+function sovRemoveRecent(i) {
+    const l = _sovRecent(); l.splice(i, 1);
+    try { localStorage.setItem('kb_recent_searches', JSON.stringify(l)); } catch (e) {}
+    _sovIdle();
+}
+
+function openSearch(prefill) {
+    const ov = document.getElementById('sov');
+    if (!ov) return;
+    const inp = document.getElementById('sov-in');
+    if (!sovOpen) {
+        sovOpen = true;
+        ov.classList.add('open');
+        document.body.classList.add('sov-lock');
+        try { history.pushState(Object.assign({}, history.state || {}, { searchOv: 1 }), '', location.href); } catch (e) {}
+    }
+    if (typeof prefill === 'string') inp.value = prefill;
+    setTimeout(() => { inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {} }, 30);
+    if (inp.value.trim().length >= 2) sovInput(); else _sovIdle();
+}
+
+// fromHistory=true — закрито кнопкою «Назад», історію не чіпаємо
+function closeSearch(fromHistory, then) {
+    if (!sovOpen) return;
+    sovOpen = false;
+    document.getElementById('sov').classList.remove('open');
+    document.body.classList.remove('sov-lock');
+    try { document.getElementById('sov-in').blur(); } catch (e) {}
+    // Прибираємо запис пошуку з історії; наступний popstate від цього ігноруємо
+    if (!fromHistory && history.state && history.state.searchOv) {
+        // Дія (відкрити каталог/результати) виконується вже після повернення історії
+        sovIgnorePop = true; sovAfterPop = then || null;
+        try { history.back(); } catch (e) { sovIgnorePop = false; }
+        setTimeout(() => { if (sovIgnorePop) { sovIgnorePop = false; const f = sovAfterPop; sovAfterPop = null; if (f) f(); } }, 500);
+    } else if (then) then();
+}
+
+function _sovIdle() {
+    const body = document.getElementById('sov-body');
+    const rec = _sovRecent();
+    const genres = Object.entries(GENRE_SLUGS).slice(0, 12);
+    body.innerHTML = `
+        ${rec.length ? `<div class="sov-sec"><div class="sov-h">Нещодавні пошуки <button class="sov-link" onclick="sovClearRecent()">Очистити</button></div>
+            <div class="sov-chips">${rec.map((r, i) => `<span class="sov-chip"><span onclick="sovRun(${JSON.stringify(r).replace(/"/g, '&quot;')})">🕘 ${escapeHtml(r)}</span><button aria-label="Видалити" onclick="sovRemoveRecent(${i})">×</button></span>`).join('')}</div></div>` : ''}
+        <div class="sov-sec"><div class="sov-h">Жанри</div>
+            <div class="sov-chips">${genres.map(([slug, g]) => `<a class="sov-chip" href="/category/${slug}" onclick="event.preventDefault();closeSearch(false,()=>showCatalog({type:'movie',genre:'${g.id}'}))">${escapeHtml(g.name)}</a>`).join('')}</div></div>
+        <div class="sov-sec"><div class="sov-h">🔥 Популярне сьогодні</div><div class="sov-grid" id="sov-trend">${getSkeletonHtml(6)}</div></div>`;
+    tmdb('/trending/all/day').then(d => {
+        const el = document.getElementById('sov-trend');
+        if (!el) return;
+        const list = ((d && d.results) || []).filter(m => m.poster_path && m.media_type !== 'person').slice(0, 12);
+        el.innerHTML = list.map(m => card(m)).join('');
+    }).catch(() => {});
+}
+
+function sovRun(q) {
+    const inp = document.getElementById('sov-in');
+    inp.value = q; sovInput(); inp.focus();
+}
+
+function sovSetFilter(f) {
+    sovFilter = f;
+    document.querySelectorAll('.sov-tab').forEach(t => t.classList.toggle('act', t.dataset.f === f));
+    _sovRender();
+}
+
+function sovInput() {
+    const q = document.getElementById('sov-in').value.trim();
+    document.getElementById('sov-clear').style.display = q ? 'flex' : 'none';
+    clearTimeout(sovTimer);
+    if (q.length < 2) { document.getElementById('sov-tabs').style.display = 'none'; _sovIdle(); return; }
+    const seq = ++sovSeq;
+    document.getElementById('sov-tabs').style.display = 'flex';
+    if (sovLast.q !== q) document.getElementById('sov-body').innerHTML = `<div class="sov-grid">${getSkeletonHtml(12)}</div>`;
+    sovTimer = setTimeout(async () => {
+        try {
+            const [p1, p2] = await Promise.all([tmdb('/search/multi', { query: q, page: 1 }), tmdb('/search/multi', { query: q, page: 2 })]);
+            if (seq !== sovSeq) return;
+            const all = [...((p1 && p1.results) || []), ...((p2 && p2.results) || [])];
+            sovLast = {
+                q,
+                results: all.filter(m => (m.media_type === 'movie' || m.media_type === 'tv') && m.poster_path),
+                people: all.filter(m => m.media_type === 'person' && m.profile_path).slice(0, 12),
+                total: (p1 && p1.total_results) || 0
+            };
+            _sovRender();
+        } catch (e) {}
+    }, 250);
+}
+
+function _sovRender() {
+    const body = document.getElementById('sov-body');
+    const { q, results, people } = sovLast;
+    const movies = results.filter(m => m.media_type === 'movie'), tv = results.filter(m => m.media_type === 'tv');
+    const cnt = { all: results.length + people.length, movie: movies.length, tv: tv.length, person: people.length };
+    document.querySelectorAll('.sov-tab').forEach(t => { const c = t.querySelector('small'); if (c) c.textContent = cnt[t.dataset.f] || ''; });
+
+    const peopleHtml = (list) => `<div class="sov-people">${list.map(p => {
+        const safe = escapeHtml(p.name).replace(/'/g, '');
+        const known = (p.known_for || []).map(k => k.title || k.name).filter(Boolean).slice(0, 2).join(', ');
+        return `<button class="sov-person" onclick="closeSearch(false,()=>searchByActor(${p.id}, '${safe}'))"><img src="${IMG}w185${p.profile_path}" alt="" loading="lazy"><b>${escapeHtml(p.name)}</b>${known ? `<small>${escapeHtml(known)}</small>` : ''}</button>`;
+    }).join('')}</div>`;
+
+    let html = '';
+    if (sovFilter === 'all') {
+        if (people.length) html += `<div class="sov-sec"><div class="sov-h">Актори та режисери</div>${peopleHtml(people.slice(0, 6))}</div>`;
+        if (results.length) html += `<div class="sov-sec"><div class="sov-h">Фільми та серіали</div><div class="sov-grid">${results.slice(0, 24).map(m => card(m)).join('')}</div></div>`;
+    } else if (sovFilter === 'person') {
+        if (people.length) html = `<div class="sov-sec">${peopleHtml(people)}</div>`;
+    } else {
+        const list = sovFilter === 'movie' ? movies : tv;
+        if (list.length) html = `<div class="sov-sec"><div class="sov-grid">${list.map(m => card(m)).join('')}</div></div>`;
+    }
+    if (!html) {
+        html = `<div class="sov-empty">😕 За запитом «${escapeHtml(q)}» нічого не знайдено.<br><small>Спробуйте коротшу назву, оригінальну назву англійською або пошук за актором.</small></div>`;
+    } else if (sovFilter !== 'person' && results.length) {
+        html += `<button class="sov-more" onclick="sovFull()">Усі результати за запитом «${escapeHtml(q)}» →</button>`;
+    }
+    body.innerHTML = html;
+}
+
+// Повна сторінка результатів (з фільтром року і пагінацією)
+function sovFull() {
+    const q = document.getElementById('sov-in').value.trim();
+    if (!q) return;
+    _sovSaveRecent(q);
+    const si = document.getElementById('si'); if (si) si.value = q;
+    const f = (sovFilter === 'movie' || sovFilter === 'tv') ? sovFilter : 'all';
+    closeSearch(false, () => doSearch(f));
+}
+
+function sovKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeSearch(); }
+    else if (e.key === 'Enter') { e.preventDefault(); sovFull(); }
+}
+
+// Голосовий пошук (Chrome, Edge, Android, Safari)
+let sovRec = null;
+function sovVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { showToast('Голосовий пошук не підтримується цим браузером'); return; }
+    const btn = document.getElementById('sov-mic');
+    if (sovRec) { try { sovRec.stop(); } catch (e) {} return; }
+    sovRec = new SR();
+    sovRec.lang = (typeof siteLang !== 'undefined' && siteLang === 'en') ? 'en-US' : 'uk-UA';
+    sovRec.interimResults = true;
+    sovRec.onresult = (ev) => {
+        const t = Array.from(ev.results).map(r => r[0].transcript).join('');
+        document.getElementById('sov-in').value = t; sovInput();
+    };
+    sovRec.onend = () => { sovRec = null; btn.classList.remove('rec'); };
+    sovRec.onerror = () => { sovRec = null; btn.classList.remove('rec'); };
+    btn.classList.add('rec');
+    try { sovRec.start(); } catch (e) { sovRec = null; btn.classList.remove('rec'); }
+}
+
+// Клік по картці в пошуку: зберігаємо запит і ховаємо пошук (фільм відкриває сама картка)
+document.addEventListener('click', (e) => {
+    if (!sovOpen) return;
+    const a = e.target.closest && e.target.closest('#sov a.m-card');
+    if (!a) return;
+    _sovSaveRecent(document.getElementById('sov-in').value);
+    sovOpen = false;
+    document.getElementById('sov').classList.remove('open');
+    document.body.classList.remove('sov-lock');
+}, true);
+
+// «/» або Ctrl+K — відкрити пошук
+document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable);
+    if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K'))) {
+        e.preventDefault(); openSearch();
+    }
+});
+
+// Показуємо кнопку мікрофона лише там, де вона працює
+document.addEventListener('DOMContentLoaded', () => {
+    const mic = document.getElementById('sov-mic');
+    if (mic && !(window.SpeechRecognition || window.webkitSpeechRecognition)) mic.style.display = 'none';
+});
+
 // =====================================================================
 // ЗАПУСК ДОДАТКУ ТА РОУТИНГ
 // =====================================================================
@@ -7115,14 +7453,23 @@ function bootstrapApp() {
         } else if ((parts[0] === 'movie' || parts[0] === 'tv') && parts[1]) {
             const id = parts[1].split('-')[0];
             if (id) openMovie(id, parts[0], false, false);
+        } else if (parts[0] === 'page' && PAGE_IDS.includes(parts[1])) {
+            // Чекаємо, поки підвантажиться текст сторінки з бази (до 3 с), інакше — текст за замовчуванням
+            const pid = parts[1]; let tries = 0;
+            const tryOpen = () => {
+                if ((pagesCache[pid] && pagesCache[pid].content) || tries++ > 15) openPage(pid, false);
+                else setTimeout(tryOpen, 200);
+            };
+            tryOpen();
         } else if (parts[0] === 'category') {
             const c = parts[1] || 'movie';
             if (GENRE_SLUGS[c]) showCatalog({ type: 'movie', genre: String(GENRE_SLUGS[c].id) }, true);
             else if (c === 'tv') showCatalog({ type: 'tv' }, true);
             else if (c === 'animation') showCatalog({ type: 'movie', genre: '16' }, true);
             else if (c === 'top') showCatalog({ type: 'movie', sort: 'vote_average.desc' }, true);
+            else if (c === 'classic') showCatalog({ type: 'movie', yearTo: '2000', sort: 'vote_average.desc' }, true);
             else showCatalog({ type: 'movie' }, true);
-            const names = { movie: 'Каталог фільмів', tv: 'Каталог серіалів', animation: 'Мультфільми', top: 'Найкращі фільми' };
+            const names = { movie: 'Каталог фільмів', tv: 'Каталог серіалів', animation: 'Мультфільми', top: 'Найкращі фільми', classic: 'Класика кіно' };
             const nm = GENRE_SLUGS[c] ? `${GENRE_SLUGS[c].name} — фільми` : (names[c] || 'Каталог фільмів');
             setTimeout(() => {
                 try { updatePageMeta(`${nm} — дивитись онлайн | КіноБаза`, `${nm} онлайн українською на КіноБазі: фільтри за жанром, роком і рейтингом.`, 'category', { path: `/category/${c}` }); } catch (e) {}
@@ -7150,7 +7497,12 @@ window.addEventListener('DOMContentLoaded', () => {
 
 window.addEventListener('popstate', (e) => {
     try {
+        if (sovIgnorePop) { sovIgnorePop = false; const f = sovAfterPop; sovAfterPop = null; if (f) f(); return; }
+        if (sovOpen) { closeSearch(true); return; }
+        if (e.state && e.state.searchOv) { closeMovieModal(false); return; }
         if (e.state && e.state.id) { openMovie(e.state.id, e.state.type || 'movie', false, false); return; }
+        if (e.state && e.state.page) { openPage(e.state.page, false); return; }
+        try { document.getElementById('page-modal').classList.remove('open'); } catch (err) {}
         closeMovieModal(false);
         if (location.pathname.startsWith('/category/')) showCatalog(e.state || {}, true);
         else showHome();
