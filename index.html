@@ -8492,8 +8492,9 @@ function generateCanonicalUrl(type, params) {
         return baseUrl + '/';
     }
 
+    if (params && params.path) return baseUrl + params.path;
+
     if (type === 'movie' || type === 'tv') {
-        if (params && params.path) return baseUrl + params.path;
         if (params && params.id) {
             return baseUrl + '/' + type + '/' + params.id;
         }
