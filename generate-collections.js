@@ -95,7 +95,8 @@ async function run() {
         id: m.id, type, title: m.title || m.name,
         year: (m.release_date || m.first_air_date || '').slice(0, 4),
         overview: m.overview,
-        poster: `https://image.tmdb.org/t/p/w500${m.poster_path}`
+        poster: `https://image.tmdb.org/t/p/w500${m.poster_path}`,
+        backdrop: m.backdrop_path || ''
     }));
 
     const ai = await askGemini(theme, movies);
@@ -108,7 +109,7 @@ async function run() {
         date: new Date().toISOString().split('T')[0],
         title, description, theme: theme.title, ai: !!ai,
         movies: movies.map((m, i) => ({
-            id: m.id, type: m.type, title: m.title, year: m.year, poster: m.poster,
+            id: m.id, type: m.type, title: m.title, year: m.year, poster: m.poster, backdrop: m.backdrop,
             blurb: (ai && Array.isArray(ai.blurbs) && ai.blurbs[i]) ? String(ai.blurbs[i]) : shortText(m.overview)
         }))
     };

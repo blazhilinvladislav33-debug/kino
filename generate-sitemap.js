@@ -47,7 +47,8 @@ function esc(s) {
 
 function fetchTMDB(endpoint, page, extra = '') {
     return new Promise((resolve, reject) => {
-        const url = `https://api.themoviedb.org/3${endpoint}?api_key=${TMDB_KEY}&language=uk-UA` + (page ? `&sort_by=popularity.desc&page=${page}` : '') + extra;
+        const sort = /sort_by=/.test(extra) ? '' : '&sort_by=popularity.desc';
+        const url = `https://api.themoviedb.org/3${endpoint}?api_key=${TMDB_KEY}&language=uk-UA` + (page ? `${endpoint.startsWith('/discover') ? sort : ''}&page=${page}` : '') + extra;
         https.get(url, (res) => {
             let data = '';
             res.on('data', chunk => data += chunk);
@@ -76,7 +77,7 @@ function stubHtml(item) {
     const title = isCat ? `${item.title} — дивитись онлайн | КіноБаза` : `${item.title}${year} — дивитись онлайн${isTv ? ' серіал' : ''} | КіноБаза`;
     const desc = (item.overview || `${item.title}${year} — дивитись онлайн українською на КіноБазі.`).slice(0, 160);
     const url = SITE_URL + item.path;
-    const image = item.backdrop ? `${IMG}w780${item.backdrop}` : (item.poster ? `${IMG}w500${item.poster}` : `${SITE_URL}/icons/icon-512x512.png`);
+    const image = item.backdrop ? `${IMG}w1280${item.backdrop}` : (item.poster ? `${IMG}w500${item.poster}` : `${SITE_URL}/icons/icon-512x512.png`);
     const ld = isCat ? { '@context': 'https://schema.org', '@type': 'CollectionPage', name: item.title, url, description: item.overview } : {
         '@context': 'https://schema.org',
         '@type': isTv ? 'TVSeries' : 'Movie',
@@ -108,6 +109,7 @@ function stubHtml(item) {
 <meta property="og:url" content="${esc(url)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e50914">
+<meta name="robots" content="max-image-preview:large">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbsFor(item).map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE_URL + c.path })) }).replace(/</g, '\\u003c')}</script>
 <style>body{margin:0;background:#0d0d0d;color:#eee;font-family:system-ui,sans-serif}main{max-width:820px;margin:0 auto;padding:24px}img{max-width:200px;border-radius:8px;float:left;margin:0 20px 12px 0}a{color:#e50914}</style>
@@ -120,6 +122,9 @@ ${item.poster ? `<img src="${IMG}w300${item.poster}" alt="${esc(item.title)}" wi
 <p>${esc(item.overview || '')}</p>
 ${item.trailer ? `<p><a href="https://www.youtube.com/watch?v=${esc(item.trailer.key)}" rel="noopener">▶ Трейлер: ${esc(item.title)}</a></p>` : ''}
 ${(item.genreLinks || []).length ? `<p>Жанри: ${item.genreLinks.map(g => `<a href="/category/${g.slug}">${esc(g.name)}</a>`).join(', ')}</p>` : ''}
+${item.similarPath ? `<p><a href="${item.similarPath}">${item.type === 'tv' ? 'Серіали' : 'Фільми'}, схожі на «${esc(item.title)}» →</a></p>` : ''}
+${item.yearPath ? `<p><a href="${item.yearPath}">Найкращі фільми ${esc(item.year)} року →</a></p>` : ''}
+${(item.seasons || []).length ? `<p>Сезони: ${item.seasons.map(x => `<a href="${x.path}">${x.n} сезон</a>`).join(', ')}</p>` : ''}
 ${(item.related || []).length ? `<h2>${item.type === 'category' ? 'Популярне' : 'Схожі'}</h2><ul>${item.related.map(r => `<li><a href="${esc(r.path)}">${esc(r.title)}${r.year ? ` (${r.year})` : ''}</a></li>`).join('')}</ul>` : ''}
 <p><a href="/">КіноБаза — фільми та серіали онлайн</a></p>
 </main>
@@ -137,24 +142,26 @@ ${(item.related || []).length ? `<h2>${item.type === 'category' ? 'Популя�
 `;
 }
 
+function mkItem(m, type) {
+    const title = m.title || m.name || m.original_title || m.original_name;
+    if (!title) return null;
+    const date = m.release_date || m.first_air_date || '';
+    return {
+        id: m.id, type, title,
+        path: moviePath(type, m.id, title, m.original_title || m.original_name),
+        overview: m.overview || '', poster: m.poster_path || '', backdrop: m.backdrop_path || '',
+        date, year: date.slice(0, 4), rating: m.vote_average || 0, votes: m.vote_count || 0,
+        genres: m.genre_ids || []
+    };
+}
+
 async function collect(type, pages) {
     const items = [];
     const ep = type === 'tv' ? '/discover/tv' : '/discover/movie';
     for (let page = 1; page <= pages; page++) {
         try {
             const data = await fetchTMDB(ep, page);
-            (data && data.results || []).forEach(m => {
-                const title = m.title || m.name || m.original_title || m.original_name;
-                if (!title) return;
-                const date = m.release_date || m.first_air_date || '';
-                items.push({
-                    id: m.id, type, title,
-                    path: moviePath(type, m.id, title, m.original_title || m.original_name),
-                    overview: m.overview || '', poster: m.poster_path || '', backdrop: m.backdrop_path || '',
-                    date, year: date.slice(0, 4), rating: m.vote_average || 0, votes: m.vote_count || 0,
-                    genres: m.genre_ids || []
-                });
-            });
+            (data && data.results || []).forEach(m => { const it = mkItem(m, type); if (it) items.push(it); });
             if (page % 10 === 0) console.log(`   ${type}: ${page}/${pages}`);
         } catch (e) { console.error(`Помилка на сторінці ${type} ${page}`); }
     }
@@ -223,7 +230,7 @@ function writePages(items, rootDir) {
     return seen.size;
 }
 
-function sitemapXml(items) {
+function sitemapXml(items, extraPages = []) {
     const today = new Date().toISOString().split('T')[0];
     const urls = [
         { loc: `${SITE_URL}/`, priority: '1.0' },
@@ -233,7 +240,8 @@ function sitemapXml(items) {
         { loc: `${SITE_URL}/category/top`, priority: '0.8' },
         { loc: `${SITE_URL}/category/classic`, priority: '0.7' },
         ...GENRES.map(g => ({ loc: `${SITE_URL}/category/${g.slug}`, priority: '0.8' })),
-        ...items.map(it => ({ loc: SITE_URL + it.path, priority: '0.7', it }))
+        ...items.map(it => ({ loc: SITE_URL + it.path, priority: '0.7', it })),
+        ...extraPages.filter(p => p.html).map(p => ({ loc: SITE_URL + p.path, priority: p.priority || '0.6' }))
     ];
     const seen = new Set();
     const video = (it) => !it || !it.trailer ? '' : `
@@ -265,10 +273,15 @@ async function main() {
     if (all.length < 100) { console.error('❌ Замало даних від TMDB — нічого не змінюю'); process.exit(1); }
     console.log('🎞️ Шукаємо трейлери...');
     await attachTrailers(all);
+    console.log('📚 Сторінки «Схожі на…», роки, країни, сезони...');
+    const { buildExtraPages, writeExtraPages } = require('./tools/extra-pages.js');
+    const { pages } = await buildExtraPages(all, { fetchTMDB, mkItem, moviePath, slugify, GENRE_BY_ID });
     const n = writePages(all, __dirname);
-    fs.writeFileSync(path.join(__dirname, 'sitemap.xml'), sitemapXml(all));
-    console.log(`✅ ГОТОВО! Сторінок фільмів: ${n}, жанрів: ${GENRES.length}`);
+    writeExtraPages(pages, __dirname);
+    fs.writeFileSync(path.join(__dirname, 'sitemap.xml'), sitemapXml(all, pages));
+    const cnt = (pre) => pages.filter(p => p.html && p.path.includes(pre)).length;
+    console.log(`✅ ГОТОВО! Фільмів і серіалів: ${n}, жанрів: ${GENRES.length}, «Схожі на»: ${cnt('/similar/')}, роки: ${cnt('/year/')}, країни: ${cnt('/country/')}, сезони: ${cnt('/season/')}`);
 }
 
 if (require.main === module) main();
-module.exports = { slugify, moviePath, stubHtml, writePages, sitemapXml };
+module.exports = { slugify, moviePath, stubHtml, writePages, sitemapXml, mkItem };

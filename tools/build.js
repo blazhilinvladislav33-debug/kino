@@ -57,51 +57,7 @@ function splitHtml(html, assetsDir) {
 
 const { slugify, moviePath } = require('../generate-sitemap.js');
 const SITE_URL = 'https://kinobaza.site';
-const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const MONTHS = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const fmtDate = (d) => { const x = new Date(d); return isNaN(x) ? '' : `${x.getDate()} ${MONTHS[x.getMonth()]} ${x.getFullYear()}`; };
-
-// Завантажувач сайту для SEO-сторінок: показує сам сайт, адреса не змінюється
-const LOADER = `<script>(function(){fetch('/index.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(h){h=h.replace(/<head([^>]*)>/i,'<head$1><base href="/">');document.open();document.write(h);document.close();}).catch(function(){});})();</script>`;
-
-const PAGE_CSS = `body{margin:0;background:#0d0d0d;color:#e8e8e8;font-family:system-ui,-apple-system,sans-serif;line-height:1.65}
-a{color:#e50914}header{padding:16px 20px;border-bottom:1px solid #222}header a{color:#fff;font-weight:800;font-size:22px;text-decoration:none}header a span{color:#e50914}
-main{max-width:900px;margin:0 auto;padding:24px 20px 60px}.crumbs{font-size:13px;color:#888;margin-bottom:10px}.crumbs a{color:#888;text-decoration:none}
-h1{font-size:30px;line-height:1.25;margin:0 0 8px}.date{color:#888;font-size:13px;margin-bottom:18px}.lead{font-size:17px;color:#ccc;white-space:pre-line}
-.movies{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;margin-top:26px}.movies a{color:#fff;text-decoration:none}
-.movies img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#1a1a1a}.movies b{display:block;font-size:14px;margin-top:6px}
-.list{list-style:none;padding:0}.list li{background:#161616;border-left:4px solid #e50914;border-radius:8px;padding:16px 18px;margin-bottom:14px}
-.list li a{color:#fff;font-size:18px;font-weight:700;text-decoration:none}.list li p{margin:6px 0 0;color:#aaa;font-size:14px}
-footer{text-align:center;color:#666;font-size:13px;padding:30px}`;
-
-function shell({ title, desc, url, image, body, ld }) {
-    return `<!DOCTYPE html>
-<html lang="uk">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${esc(url)}">
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="КіноБаза">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="${esc(url)}">
-${image ? `<meta property="og:image" content="${esc(image)}">\n<meta name="twitter:card" content="summary_large_image">` : ''}
-<meta name="theme-color" content="#e50914">
-<link rel="icon" href="/icons/icon-192x192.png">
-${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
-<style>${PAGE_CSS}</style>
-</head>
-<body>
-<header><a href="/">Кіно<span>База</span></a></header>
-<main>${body}</main>
-<footer><a href="/">КіноБаза</a> · <a href="/collections/">Добірки</a> · <a href="/page/about">Про нас</a> · <a href="/page/privacy">Конфіденційність</a></footer>
-</body>
-</html>
-`;
-}
+const { esc, fmtDate, LOADER, PAGE_CSS, shell } = require('./page-shell.js');
 
 // ---- Добірки: окрема сторінка на кожну статтю + сторінка-список
 function buildCollections(out) {
@@ -122,17 +78,20 @@ function buildCollections(out) {
         const url = SITE_URL + c.path;
         const movies = c.movies.map(m => ({ ...m, href: moviePath(m.type === 'tv' ? 'tv' : 'movie', m.id, m.title) }));
         const desc = String(c.description || '').replace(/\s+/g, ' ').slice(0, 160);
+        const bd = (movies.find(m => m.backdrop) || {}).backdrop;
+        const bigImage = bd ? `https://image.tmdb.org/t/p/w1280${bd}` : (movies[0] && movies[0].poster);
         const body = `<div class="crumbs"><a href="/">КіноБаза</a> › <a href="/collections/">Добірки</a> ›</div>
 <h1>${esc(c.fullTitle)}</h1>
 <div class="date">${esc(fmtDate(c.date))}</div>
+${bd ? `<img class="hero" src="${esc(bigImage)}" alt="${esc(c.fullTitle)}" width="1280" height="720">` : ''}
 <div class="lead">${esc(c.description || '')}</div>
 <div class="movies">${movies.map(m => `<a href="${esc(m.href)}">${m.poster ? `<img src="${esc(String(m.poster).replace('/w500/', '/w342/'))}" alt="${esc(m.title)}" loading="lazy">` : ''}<b>${esc(m.title)}</b>${m.blurb ? `<span style="font-size:13px;color:#aaa">${esc(m.blurb)}</span>` : ''}</a>`).join('')}</div>`;
-        const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: c.fullTitle, description: desc, datePublished: c.date, url,
-            image: movies[0] && movies[0].poster, author: { '@type': 'Organization', name: 'КіноБаза' },
+        const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: c.fullTitle, description: desc, datePublished: c.date, dateModified: c.date, url,
+            image: [bigImage], publisher: { '@type': 'Organization', name: 'КіноБаза', logo: { '@type': 'ImageObject', url: 'https://kinobaza.site/icons/icon-512x512.png' } }, author: { '@type': 'Organization', name: 'КіноБаза' },
             mainEntity: { '@type': 'ItemList', itemListElement: movies.map((m, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE_URL + m.href, name: m.title })) } };
         const d = path.join(out, c.path);
         fs.mkdirSync(d, { recursive: true });
-        fs.writeFileSync(path.join(d, 'index.html'), shell({ title: `${c.fullTitle} | КіноБаза`, desc, url, image: movies[0] && movies[0].poster, body, ld }));
+        fs.writeFileSync(path.join(d, 'index.html'), shell({ title: `${c.fullTitle} | КіноБаза`, desc, url, image: bigImage, body, ld }));
         urls.push(url);
     });
     const indexBody = `<div class="crumbs"><a href="/">КіноБаза</a> ›</div><h1>🍿 Добірки фільмів</h1>
