@@ -359,6 +359,18 @@
       overflow-y: auto;
     }
 
+    #ac-drop .ac-item.ac-sel, #ac-drop .ac-all.ac-sel { background: var(--bg3); }
+    .m-ext-ratings { display:inline-flex; gap:6px; flex-wrap:wrap; }
+    .m-ext-chip { font-size:12px; font-weight:700; padding:3px 8px; border-radius:4px; background:var(--bg3); color:var(--text); text-decoration:none; }
+    .m-ext-chip.imdb { background:#f5c518; color:#000; }
+    .m-ext-chip.rt { background:#fa320a; color:#fff; }
+    .m-ext-chip.mc { background:#66cc33; color:#000; }
+    .m-skel-bd { height:300px; background:var(--bg3); }
+    .m-skel-body { padding:24px; display:flex; flex-direction:column; gap:12px; }
+    .m-skel-line { height:14px; border-radius:4px; background:var(--bg3); }
+    .m-skel-player { margin-top:12px; aspect-ratio:16/9; border-radius:8px; background:var(--bg3); }
+    .m-skel-bd, .m-skel-line, .m-skel-player { background:linear-gradient(90deg,var(--bg3) 25%,rgba(255,255,255,0.08) 50%,var(--bg3) 75%); background-size:200% 100%; animation:mSkel 1.3s linear infinite; }
+    @keyframes mSkel { from { background-position:200% 0; } to { background-position:-200% 0; } }
     #ac-drop.open {
       display: block;
     }
@@ -3925,16 +3937,20 @@ function escapeHtml(unsafe) {
         .replace(/'/g, "&#039;");
 }
 
+// Транслітерація для красивих адрес (/movie/550-biitsivskyi-klub). Та сама функція є в generate-sitemap.js
+const _SLUG_MAP = {'а':'a','б':'b','в':'v','г':'h','ґ':'g','д':'d','е':'e','є':'ie','ж':'zh','з':'z','и':'y','і':'i','ї':'i','й':'i','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ь':'','ю':'iu','я':'ia','ё':'e','ы':'y','э':'e','ъ':'','ı':'i','ß':'ss','æ':'ae','ø':'o','œ':'oe','ł':'l','đ':'d'};
 function slugify(text) {
-    // Примусово робимо текст рядком, щоб уникнути помилки з цифрами
-    text = String(text || ''); 
-    const ru = "а б в г д е ё ж з и й к л м н о п р с т у ф х ц ч ш щ ъ ы ь э ю я є і ї ґ".split(" ");
-    const en = "a b v h d e e zh z y y k l m n o p r s t u f kh ts ch sh shch y e yu ya ye i yi g".split(" ");
-    let str = text.toLowerCase();
-    for(let i=0; i<ru.length; i++) {
-        str = str.split(ru[i]).join(en[i]);
-    }
-    return str.replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+    let str = String(text || '').toLowerCase();
+    str = Array.from(str).map(ch => (_SLUG_MAP[ch] !== undefined ? _SLUG_MAP[ch] : ch)).join('');
+    try { str = str.normalize('NFKD').replace(/[̀-ͯ]/g, ''); } catch (e) {}
+    return str.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/g, '');
+}
+
+// Адреса сторінки фільму/серіалу. Якщо назва не латиниця/кирилиця — пробуємо оригінальну
+function moviePath(type, id, title, originalTitle) {
+    const t = (type === 'tv') ? 'tv' : 'movie';
+    const slug = slugify(title) || slugify(originalTitle);
+    return `/${t}/${id}${slug ? '-' + slug : ''}`;
 }
 
 function showToast(msg) {
@@ -4274,6 +4290,8 @@ function initFirestore() {
               if (data.playerAdsEnabled !== undefined) {
                   playerAdsEnabled = data.playerAdsEnabled;
               }
+              if (typeof data.omdbKey === 'string') omdbKey = data.omdbKey.trim();
+              tmdbWorkerHasKey = data.tmdbWorkerKey === true;
               // Посилання для рекламної заставки плеєра (settings/config.playerAdLink)
               if (typeof data.playerAdLink === 'string') playerAdLink = data.playerAdLink.trim();
               // Домен VidSrc можна змінити без правки коду (settings/config.vidsrcDomain)
@@ -4303,7 +4321,7 @@ function initFirestore() {
   try {
       db.collection('apiKeys').onSnapshot(snap => {
           keysCache = snap.docs.map(d => d.data().value).filter(Boolean);
-          if (!dbReady) { dbReady = true; initSite(); }
+          if (!dbReady) { dbReady = true; initSite(); bootstrapApp(); }
       }, error => {
           console.warn('⚠️ Не можна завантажити API ключі з Firestore:', error.message);
           // Завантажуємо з localStorage як fallback
@@ -4313,11 +4331,11 @@ function initFirestore() {
               keysCache = arr.map(k => typeof k === 'string' ? k : k.value).filter(Boolean);
           } catch (err) {}
           // Запускаємо сайт навіть якщо Firebase недоступний
-          if (!dbReady) { dbReady = true; initSite(); }
+          if (!dbReady) { dbReady = true; initSite(); bootstrapApp(); }
       });
   } catch(e) {
       console.warn('⚠️ Помилка Firebase:', e.message);
-      if (!dbReady) { dbReady = true; initSite(); }
+      if (!dbReady) { dbReady = true; initSite(); bootstrapApp(); }
   }
   
   try {
@@ -4337,7 +4355,7 @@ function loadFallback() {
       keysCache = arr.map(k => typeof k === 'string' ? k : k.value).filter(Boolean);
   } catch (e) {}
   renderAds();
-  if (!dbReady) { dbReady = true; initSite(); }
+  if (!dbReady) { dbReady = true; initSite(); bootstrapApp(); }
 }
 
 // =====================================================================
@@ -4348,6 +4366,8 @@ function gaEvent(name, params) {
 }
 
 const TMDB_BASE = 'https://crimson-star-e3d4.infokinobaza.workers.dev/3';
+// true (settings/config.tmdbWorkerKey) — ключ TMDB підставляє сам Cloudflare Worker, сайт ключ не передає
+let tmdbWorkerHasKey = false;
 const IMG = 'https://image.tmdb.org/t/p/';
 let keyIdx = 0;
 const TMDB_FALLBACK_KEY = '04c35731a5ee918f014970082a0088b1';
@@ -4458,7 +4478,7 @@ function fetchJSON(url, timeoutMs) {
 }
 
 async function tmdb(ep, params = {}) {
-  const keys = getKeys();
+  const keys = tmdbWorkerHasKey ? [null] : getKeys();
   if (!keys.length) {
     console.error(`❌ КРИТИЧНА ПОМИЛКА: API ключи не знайдені. Перевірте Firebase конфігурацію.`);
     return null;
@@ -4483,7 +4503,7 @@ async function tmdb(ep, params = {}) {
           }
       } catch(e){}
 
-      const qp = { api_key: key, language: getSiteLangParam() };
+      const qp = key ? { api_key: key, language: getSiteLangParam() } : { language: getSiteLangParam() };
       Object.entries(params).forEach(([k, v]) => { qp[k] = String(v); });
       const qs = Object.entries(qp).map(([k,v]) => encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
       const url = TMDB_BASE + ep + '?' + qs;
@@ -4926,62 +4946,8 @@ function showCollection(id, title) {
     } catch(e){}
 }
 
-function acKeydown(e) { if(e.key === 'Enter') doSearch(); }
 function acFocus() {}
 function hideAutocomplete() { document.getElementById('ac-drop').classList.remove('open'); }
-
-async function doSearch(filter = 'all') {
-    try {
-        srchFilter = filter;
-        const si = document.getElementById('si');
-        if(!si) return;
-        const q = si.value.trim();
-        const yearEl = document.getElementById('srch-year');
-        const yearFilter = yearEl ? yearEl.value : ''; // Отримуємо рік
-        if(!q) return;
-
-        document.getElementById('home-content').style.display = 'none';
-        document.getElementById('cat-section').style.display = 'none';
-        document.getElementById('lib-section').style.display = 'none';
-        document.getElementById('trending-sec').style.display = 'none';
-        document.getElementById('friends-sec').style.display = 'none';
-        document.getElementById('recs-sec').style.display = 'none';
-        document.getElementById('watchparty-sec').style.display = 'none';
-        document.getElementById('srch-sec').style.display = 'block';
-        document.getElementById('srch-title').textContent = `Пошук: ${q}${yearFilter ? ` (${yearFilter})` : ''}`;
-
-        document.querySelectorAll('.sf-btn').forEach(b => b.classList.remove('act'));
-        document.getElementById(`sf-${filter}`).classList.add('act');
-
-        srchPage = 1; // Скидаємо сторінку при новому пошуку
-        srchQuery = q; // Зберігаємо запит
-        srchYear = yearFilter; // Зберігаємо рік
-
-        const grid = document.getElementById('srch-grid');
-        grid.innerHTML = getSkeletonHtml(12);
-
-        const data = await tmdb('/search/multi', { query: q });
-        if(data && data.results) {
-            let res = data.results.filter(m => m.media_type !== 'person' && m.poster_path);
-            if(filter === 'movie') res = res.filter(m => m.media_type === 'movie');
-            if(filter === 'tv') res = res.filter(m => m.media_type === 'tv');
-
-            // Фільтруємо за роком якщо вказано
-            if(yearFilter) {
-                res = res.filter(m => {
-                    const itemYear = (m.release_date || m.first_air_date || '').slice(0, 4);
-                    return itemYear === yearFilter;
-                });
-            }
-
-            if(res.length) {
-                grid.innerHTML = res.map(m => card(m)).join('');
-            } else {
-                grid.innerHTML = '<div style="color:var(--muted);padding:40px;grid-column:1/-1;text-align:center;">Нічого не знайдено</div>';
-            }
-        }
-    } catch(e) {}
-}
 
 function clearSearch() {
     const si = document.getElementById('si');
@@ -5070,7 +5036,7 @@ async function openMovie(id, type = 'movie', autoPlay = false, pushToHistory = t
     if (!modal || !content) return;
     
     modal.classList.add('open');
-    content.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted);">Завантаження...</div>';
+    content.innerHTML = getModalSkeletonHtml();
 
     try {
         const ep = type === 'tv' ? `/tv/${id}` : `/movie/${id}`;
@@ -5181,12 +5147,16 @@ if (typeof updateUserWatchingStatus === 'function') {
             }
         }).catch(e => console.warn('⚠️ Помилка збагачення даних:', e));
 
-        if (pushToHistory) {
-            try {
-                const slug = slugify(title);
-                history.pushState({ id: id, type: type }, '', `/?id=${id}&type=${type}`);
-            } catch (e) {}
-        }
+        const prettyPath = moviePath(type, id, title, data.original_title || data.original_name);
+        try {
+            if (pushToHistory) history.pushState({ id: id, type: type }, '', prettyPath);
+            else if (location.pathname !== prettyPath) history.replaceState({ id: id, type: type }, '', prettyPath);
+        } catch (e) {}
+        try {
+            updatePageMeta(`${title}${year ? ` (${year})` : ''} — дивитись онлайн | КіноБаза`,
+                String(desc || '').slice(0, 160), type,
+                { id: id, path: prettyPath, image: data.backdrop_path ? `${IMG}w780${data.backdrop_path}` : (data.poster_path ? `${IMG}w500${data.poster_path}` : '') });
+        } catch (e) {}
 
         try {
             if (data.external_ids && data.external_ids.imdb_id) currentImdbId = data.external_ids.imdb_id;
@@ -5268,6 +5238,7 @@ if (typeof updateUserWatchingStatus === 'function') {
             <h1 class="m-title">${escapeHtml(title)} <span style="color:var(--muted);font-weight:400;">(${year})</span></h1>
             <div class="m-metas">
                 <span class="m-rat">★ ${rat}</span>
+                <span class="m-ext-ratings" id="m-ext-ratings"></span>
                 ${data.runtime ? `<span class="m-dur">${data.runtime} хв</span>` : ''}
                 ${data.number_of_seasons ? `<span class="m-dur">${data.number_of_seasons} сез.</span>` : ''}
             </div>
@@ -5327,6 +5298,7 @@ if (typeof updateUserWatchingStatus === 'function') {
         } catch (e) {}
 
         _doLoadPlayer();
+        try { loadExtRatings(currentImdbId, id); } catch (e) {}
 
         // Track view when movie is opened
 if (typeof trackMovieView === 'function') {
@@ -6075,7 +6047,9 @@ function closeMovieModal(pushToHistory = true) {
         const modal = document.getElementById('movie-modal');
         if (modal) modal.classList.remove('open');
         _stopPlayer(); // зупиняє таймери, iframe, Rendex і мультипошук
+        currentModalId = null;
         if (pushToHistory && window.location.pathname !== '/') history.pushState(null, '', '/');
+        if (pushToHistory) { try { updatePageMeta('КіноБаза — Дивитись фільми онлайн безкоштовно', 'Безкоштовний онлайн-кінотеатр. Тисячі фільмів та серіалів у HD якості з українською озвучкою.', 'home'); } catch (e) {} }
     } catch(e) {}
 }
 
@@ -6330,9 +6304,14 @@ function toggleFav(id, type, btn) {
 
 function markWatched(id, type) { try { if (typeof currentUser === 'undefined' || !currentUser || isWatched(id)) return; _setLibField(id, type, 'watched', true); } catch(e) {} }
 
+let _lastProgressSig = '', _lastProgressAt = 0;
 async function savePlayerProgress() {
     try {
         if (typeof currentUser === 'undefined' || !currentUser || !db || !currentModalId) return;
+        // Пишемо в базу лише якщо щось змінилось (плеєр/серія) або раз на 5 хв
+        const sig = `${currentModalId}|${currentPlayer}|${currentSeason}|${currentEpisode}`;
+        if (sig === _lastProgressSig && Date.now() - _lastProgressAt < 5 * 60 * 1000) return;
+        _lastProgressSig = sig; _lastProgressAt = Date.now();
         const docId = String(currentModalId);
         const updates = { watched: true, lastServer: currentPlayer, updatedAt: new Date().toISOString() };
         if (currentModalType === 'tv') { updates.lastSeason = currentSeason; updates.lastEpisode = currentEpisode; }
@@ -6582,6 +6561,7 @@ function initLibrary() {
             snap.docs.forEach(doc => { libraryCache[doc.id] = doc.data(); });
             refreshCardFavButtons();
             renderContinueWatching();
+            setTimeout(() => { try { checkNewEpisodes(); } catch (e) {} }, 4000);
             if (document.getElementById('lib-section').style.display === 'block') {
                 renderLibraryGrid();
             }
@@ -6683,7 +6663,9 @@ function renderContinueWatching() {
         const posterHtml = m.poster ? `<img class="c-poster" src="${IMG}w300${m.poster}" alt="${escapeHtml(m.title)}">` : `<div class="c-ph">🎬</div>`;
         
         let epBadge = '';
-        if (mtype === 'tv' && m.lastSeason) {
+        if (mtype === 'tv' && newEpisodes[m.id]) {
+            epBadge = `<div class="c-ep-badge" style="right:8px;background:var(--accent);color:#fff;">🆕 Нова серія</div>`;
+        } else if (mtype === 'tv' && m.lastSeason) {
             epBadge = `<div class="c-ep-badge" style="right:8px;">S${m.lastSeason} E${m.lastEpisode||1}</div>`;
         }
 
@@ -6747,82 +6729,155 @@ function pwaInstall() {
 // =====================================================================
 let srchPage = 1;
 let srchQuery = '';
-let srchYear = ''; // Зберігаємо рік для пагінації
+let srchYear = '';      // рік для пагінації
+let srchTotalPages = 1;
+let acSeq = 0;          // захист від запізнілих відповідей
+let acIndex = -1;       // вибраний пункт стрілками
 
-// Переписуємо handleSrch, щоб він показував гарний випадаючий список + фільтр за роком
+// Запит пошуку з урахуванням типу і року (рік фільтрує TMDB, а не лише перша сторінка)
+async function _searchFetch(q, filter, year, page) {
+    if (filter === 'all' && !year) {
+        const d = await tmdb('/search/multi', { query: q, page });
+        if (!d || !d.results) return { results: [], totalPages: 0 };
+        return { results: d.results.filter(m => m.media_type !== 'person' && m.poster_path), totalPages: d.total_pages || 0 };
+    }
+    const reqs = [];
+    if (filter !== 'tv') {
+        const p = { query: q, page }; if (year) p.primary_release_year = year;
+        reqs.push(tmdb('/search/movie', p).then(d => ({ d, t: 'movie' })));
+    }
+    if (filter !== 'movie') {
+        const p = { query: q, page }; if (year) p.first_air_date_year = year;
+        reqs.push(tmdb('/search/tv', p).then(d => ({ d, t: 'tv' })));
+    }
+    const out = await Promise.all(reqs);
+    let results = [], totalPages = 0;
+    out.forEach(({ d, t }) => {
+        if (d && d.results) {
+            results.push(...d.results.map(m => ({ ...m, media_type: t })));
+            totalPages = Math.max(totalPages, d.total_pages || 0);
+        }
+    });
+    results = results.filter(m => m.poster_path).sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+    return { results, totalPages };
+}
+
+function _showOnly(sectionId) {
+    ['home-content','cat-section','lib-section','trending-sec','friends-sec','recs-sec','watchparty-sec','srch-sec'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = (id === sectionId) ? 'block' : 'none';
+    });
+}
+
+async function doSearch(filter = 'all') {
+    try {
+        hideAutocomplete();
+        srchFilter = filter;
+        const si = document.getElementById('si');
+        if (!si) return;
+        const q = si.value.trim();
+        const yearEl = document.getElementById('srch-year');
+        const yearFilter = yearEl ? yearEl.value.trim() : '';
+        if (!q) return;
+
+        _showOnly('srch-sec');
+        document.getElementById('srch-title').textContent = `Пошук: ${q}${yearFilter ? ` (${yearFilter})` : ''}`;
+        document.querySelectorAll('.sf-btn').forEach(b => b.classList.remove('act'));
+        const fb = document.getElementById(`sf-${filter}`); if (fb) fb.classList.add('act');
+
+        srchPage = 1; srchQuery = q; srchYear = yearFilter;
+        const grid = document.getElementById('srch-grid');
+        grid.innerHTML = getSkeletonHtml(12);
+        const moreBtn = document.getElementById('srch-more');
+        if (moreBtn) moreBtn.style.display = 'none';
+
+        const { results, totalPages } = await _searchFetch(q, filter, yearFilter, 1);
+        if (srchQuery !== q) return; // вже інший запит
+        srchTotalPages = totalPages;
+        grid.innerHTML = results.length
+            ? results.map(m => card(m)).join('')
+            : '<div style="color:var(--muted);padding:40px;grid-column:1/-1;text-align:center;">Нічого не знайдено. Спробуйте іншу назву або приберіть рік.</div>';
+        if (moreBtn) moreBtn.style.display = (totalPages > 1) ? 'block' : 'none';
+        try { updatePageMeta(`Пошук: ${q} | КіноБаза`, `Результати пошуку «${q}» на КіноБазі`, 'home'); } catch (e) {}
+        window.scrollTo(0, 0);
+    } catch (e) { console.warn('doSearch:', e); }
+}
+
+async function loadMoreSearch() {
+    try {
+        srchPage++;
+        const grid = document.getElementById('srch-grid');
+        const { results, totalPages } = await _searchFetch(srchQuery, srchFilter, srchYear, srchPage);
+        if (results.length) grid.insertAdjacentHTML('beforeend', results.map(m => card(m)).join(''));
+        const moreBtn = document.getElementById('srch-more');
+        if (moreBtn) moreBtn.style.display = (srchPage < totalPages) ? 'block' : 'none';
+    } catch (e) {}
+}
+
+// Випадаючі підказки: фільми, серіали та актори; стрілки ↑↓, Enter, Esc
 async function handleSrch(e) {
     clearTimeout(sT);
-    const val = e.target.value ? e.target.value.trim() : document.getElementById('si').value.trim();
-    const yearEl = document.getElementById('srch-year');
-    const yearInput = yearEl ? yearEl.value : '';
+    const val = document.getElementById('si').value.trim();
     const drop = document.getElementById('ac-drop');
+    acIndex = -1;
+    if (!val || val.length < 2) { drop.classList.remove('open'); return; }
 
-    if (!val) {
-        drop.classList.remove('open');
-        return;
-    }
-
+    const seq = ++acSeq;
     sT = setTimeout(async () => {
         try {
             const data = await tmdb('/search/multi', { query: val });
-            if (data && data.results) {
-                let items = data.results.filter(m => m.media_type !== 'person' && m.poster_path);
+            if (seq !== acSeq) return; // користувач уже набрав інше
+            const all = (data && data.results) ? data.results : [];
+            const titles = all.filter(m => m.media_type !== 'person' && m.poster_path).slice(0, 6);
+            const people = all.filter(m => m.media_type === 'person' && m.profile_path).slice(0, 2);
 
-                // Фільтруємо за роком якщо вказано
-                if (yearInput) {
-                    items = items.filter(m => {
-                        const itemYear = (m.release_date || m.first_air_date || '').slice(0, 4);
-                        return itemYear === yearInput;
-                    });
-                }
-
-                items = items.slice(0, 5);
-
-                if (items.length) {
-                    drop.innerHTML = items.map(m => `
-                        <div class="ac-item" onclick="openMovie(${m.id}, '${m.media_type}')">
-                            <img class="ac-thumb" src="${IMG}w92${m.poster_path}" alt="">
-                            <div class="ac-inf">
-                                <div class="ac-ttl">${escapeHtml(m.title || m.name)}</div>
-                                <div class="ac-sub">${(m.release_date || m.first_air_date || '').slice(0, 4)} • ★ ${m.vote_average ? m.vote_average.toFixed(1) : ''}</div>
-                            </div>
-                        </div>
-                    `).join('') + `<div class="ac-all" onclick="doSearch('all')">Показати всі результати</div>`;
-                    drop.classList.add('open');
-                } else {
-                    drop.classList.remove('open');
-                }
+            if (!titles.length && !people.length) {
+                drop.innerHTML = `<div class="ac-all" style="cursor:default;">Нічого не знайдено</div>`;
+                drop.classList.add('open');
+                return;
             }
-        } catch(err) {}
-    }, 400); // Чекаємо 400мс після того, як юзер перестав друкувати
+            const items = titles.map(m => {
+                const mt = m.media_type === 'tv' ? 'tv' : 'movie';
+                return `<div class="ac-item" data-ac="1" onmousedown="event.preventDefault()" onclick="hideAutocomplete();openMovie(${m.id}, '${mt}')">
+                    <img class="ac-thumb" src="${IMG}w92${m.poster_path}" alt="" loading="lazy">
+                    <div class="ac-inf">
+                        <div class="ac-ttl">${escapeHtml(m.title || m.name)}</div>
+                        <div class="ac-sub">${mt === 'tv' ? 'Серіал' : 'Фільм'} • ${(m.release_date || m.first_air_date || '').slice(0, 4) || '—'}${m.vote_average ? ' • ★ ' + m.vote_average.toFixed(1) : ''}</div>
+                    </div>
+                </div>`;
+            }).concat(people.map(p => {
+                const safe = escapeHtml(p.name).replace(/'/g, '');
+                return `<div class="ac-item" data-ac="1" onmousedown="event.preventDefault()" onclick="hideAutocomplete();searchByActor(${p.id}, '${safe}')">
+                    <img class="ac-thumb" src="${IMG}w92${p.profile_path}" alt="" loading="lazy" style="border-radius:50%;">
+                    <div class="ac-inf">
+                        <div class="ac-ttl">${escapeHtml(p.name)}</div>
+                        <div class="ac-sub">Актор • всі фільми</div>
+                    </div>
+                </div>`;
+            }));
+            drop.innerHTML = items.join('') + `<div class="ac-all" data-ac="1" onmousedown="event.preventDefault()" onclick="doSearch('all')">Показати всі результати ↵</div>`;
+            drop.classList.add('open');
+        } catch (err) {}
+    }, 300);
 }
 
-// Функція для кнопки "Завантажити ще" на сторінці пошуку
-async function loadMoreSearch() {
-    srchPage++;
-    const grid = document.getElementById('srch-grid');
-    const p = { query: srchQuery, page: srchPage };
-    const data = await tmdb('/search/multi', p);
+function _acHighlight() {
+    const els = document.querySelectorAll('#ac-drop [data-ac]');
+    els.forEach((el, i) => el.classList.toggle('ac-sel', i === acIndex));
+    if (els[acIndex]) els[acIndex].scrollIntoView({ block: 'nearest' });
+}
 
-    if (data && data.results) {
-        let res = data.results.filter(m => m.media_type !== 'person' && m.poster_path);
-        if (srchFilter === 'movie') res = res.filter(m => m.media_type === 'movie');
-        if (srchFilter === 'tv') res = res.filter(m => m.media_type === 'tv');
-
-        // Фільтруємо за роком якщо був вказаний
-        if (srchYear) {
-            res = res.filter(m => {
-                const itemYear = (m.release_date || m.first_air_date || '').slice(0, 4);
-                return itemYear === srchYear;
-            });
-        }
-
-        if (res.length) {
-            grid.innerHTML += res.map(m => card(m)).join('');
-        }
-
-        const moreBtn = document.getElementById('srch-more');
-        if (moreBtn) moreBtn.style.display = (srchPage < data.total_pages) ? 'block' : 'none';
+function acKeydown(e) {
+    const drop = document.getElementById('ac-drop');
+    const els = drop ? drop.querySelectorAll('[data-ac]') : [];
+    const open = drop && drop.classList.contains('open') && els.length;
+    if (e.key === 'ArrowDown' && open) { e.preventDefault(); acIndex = (acIndex + 1) % els.length; _acHighlight(); }
+    else if (e.key === 'ArrowUp' && open) { e.preventDefault(); acIndex = (acIndex - 1 + els.length) % els.length; _acHighlight(); }
+    else if (e.key === 'Escape') { hideAutocomplete(); }
+    else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (open && acIndex >= 0 && els[acIndex]) els[acIndex].click();
+        else doSearch(srchFilter || 'all');
     }
 }
 
@@ -6905,28 +6960,116 @@ function triggerPopupAd() {
     }
 }
 
+
+// =====================================================================
+// НОВІ СЕРІЇ: перевіряємо серіали з бібліотеки, чи вийшли нові епізоди
+// =====================================================================
+let newEpisodes = {}; // id -> { s, e, name }
+
+async function checkNewEpisodes() {
+    try {
+        const shows = Object.values(libraryCache || {})
+            .filter(it => it && it.type === 'tv' && it.lastSeason)
+            .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))
+            .slice(0, 12);
+        for (const it of shows) {
+            const data = await tmdb(`/tv/${it.id}`);
+            const le = data && data.last_episode_to_air;
+            if (!le) continue;
+            const ls = Number(it.lastSeason) || 1, lep = Number(it.lastEpisode) || 1;
+            const isNew = le.season_number > ls || (le.season_number === ls && le.episode_number > lep);
+            if (!isNew) { delete newEpisodes[it.id]; continue; }
+            newEpisodes[it.id] = { s: le.season_number, e: le.episode_number, name: it.title || data.name || '' };
+            const key = `kb_newep_${it.id}`;
+            const mark = `S${le.season_number}E${le.episode_number}`;
+            let seen = null; try { seen = localStorage.getItem(key); } catch (e) {}
+            if (seen !== mark) {
+                showToast(`🆕 Нова серія: ${newEpisodes[it.id].name} — ${le.season_number} сезон, ${le.episode_number} серія`);
+                try { localStorage.setItem(key, mark); } catch (e) {}
+                await new Promise(r => setTimeout(r, 3200)); // щоб тости не перекривали один одного
+            }
+        }
+        if (typeof renderContinueWatching === 'function') renderContinueWatching();
+    } catch (e) { console.warn('checkNewEpisodes:', e); }
+}
+
+// =====================================================================
+// РЕЙТИНГИ IMDb / Rotten Tomatoes / Metacritic (OMDb)
+// Ключ задається в адмінці → settings/config.omdbKey
+// =====================================================================
+let omdbKey = '';
+
+async function loadExtRatings(imdbId, forId) {
+    try {
+        const box = document.getElementById('m-ext-ratings');
+        if (!box || !imdbId || !omdbKey) return;
+        const ck = `kb_omdb_${imdbId}`;
+        let data = null;
+        try {
+            const c = JSON.parse(localStorage.getItem(ck) || 'null');
+            if (c && Date.now() - c.t < 7 * 24 * 3600 * 1000) data = c.d;
+        } catch (e) {}
+        if (!data) {
+            const r = await fetch(`https://www.omdbapi.com/?i=${encodeURIComponent(imdbId)}&apikey=${encodeURIComponent(omdbKey)}`);
+            data = await r.json();
+            if (!data || data.Response === 'False') return;
+            const slim = { imdbRating: data.imdbRating, imdbVotes: data.imdbVotes, Metascore: data.Metascore, Ratings: data.Ratings || [] };
+            data = slim;
+            try { localStorage.setItem(ck, JSON.stringify({ t: Date.now(), d: slim })); } catch (e) {}
+        }
+        if (forId !== currentModalId) return; // користувач уже відкрив інший фільм
+        const chips = [];
+        if (data.imdbRating && data.imdbRating !== 'N/A') {
+            chips.push(`<a class="m-ext-chip imdb" href="https://www.imdb.com/title/${encodeURIComponent(imdbId)}/" target="_blank" rel="noopener" title="${escapeHtml(data.imdbVotes || '')} голосів">IMDb ${escapeHtml(data.imdbRating)}</a>`);
+        }
+        const rt = (data.Ratings || []).find(x => x.Source === 'Rotten Tomatoes');
+        if (rt) chips.push(`<span class="m-ext-chip rt">🍅 ${escapeHtml(rt.Value)}</span>`);
+        if (data.Metascore && data.Metascore !== 'N/A') chips.push(`<span class="m-ext-chip mc">Metacritic ${escapeHtml(data.Metascore)}</span>`);
+        box.innerHTML = chips.join('');
+    } catch (e) {}
+}
+
+// Скелетон вікна фільму поки вантажаться дані
+function getModalSkeletonHtml() {
+    return `<div class="m-skel">
+        <div class="m-skel-bd"></div>
+        <div class="m-skel-body">
+            <div class="m-skel-line" style="width:55%;height:28px;"></div>
+            <div class="m-skel-line" style="width:30%;"></div>
+            <div class="m-skel-line" style="width:90%;"></div>
+            <div class="m-skel-line" style="width:80%;"></div>
+            <div class="m-skel-player"></div>
+        </div>
+    </div>`;
+}
+
 // =====================================================================
 // ЗАПУСК ДОДАТКУ ТА РОУТИНГ
 // =====================================================================
 function bootstrapApp() {
     if (isAppReady) return;
     isAppReady = true;
+    // Головна вже вантажиться з initSite(); тут тільки відкриваємо потрібну сторінку за адресою
+    try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const qId = urlParams.get('id');
+        const qType = urlParams.get('type') || 'movie';
+        const path = window.location.pathname;
+        const parts = path.split('/').filter(Boolean);
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const qId = urlParams.get('id');
-    const qType = urlParams.get('type') || 'movie';
-    const path = window.location.pathname;
-
-    if (qId) {
-        openMovie(qId, qType, false, false);
-    } else if (path.startsWith('/movie/') || path.startsWith('/tv/')) {
-        const parts = path.split('/');
-        const id = parts[2] ? parts[2].split('-')[0] : null;
-        if (id) openMovie(id, parts[1], false, false);
-        else initSite();
-    } else {
-        initSite();
-    }
+        if (qId) {
+            openMovie(qId, qType, false, false);
+        } else if ((parts[0] === 'movie' || parts[0] === 'tv') && parts[1]) {
+            const id = parts[1].split('-')[0];
+            if (id) openMovie(id, parts[0], false, false);
+        } else if (parts[0] === 'category') {
+            const c = parts[1] || 'movie';
+            if (c === 'tv') showCatalog({ type: 'tv' }, true);
+            else if (c === 'animation') showCatalog({ type: 'movie', genre: '16' }, true);
+            else if (c === 'top') showCatalog({ type: 'movie', sort: 'vote_average.desc' }, true);
+            else showCatalog({ type: 'movie' }, true);
+        }
+    } catch (e) { console.warn('bootstrapApp:', e); }
 }
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -6937,22 +7080,21 @@ window.addEventListener('DOMContentLoaded', () => {
         }
         updateUIStrings(siteLang);
         initFirestore();
-        setTimeout(bootstrapApp, 2000);
 
-        // 🚨 Гарантія запуску: якщо initSite не було викликано за 5 сек - примусово запустимо
+        // 🚨 Гарантія запуску: якщо Firebase не відповів за 4 сек — запускаємо з резервними ключами
         setTimeout(() => {
-            if (!isAppReady) {
-                console.warn('⏱️ Timeout: примусово запускаємо сайт');
-                bootstrapApp();
-            }
-        }, 5000);
+            if (!dbReady) { console.warn('⏱️ Timeout: примусово запускаємо сайт'); dbReady = true; initSite(); }
+            bootstrapApp();
+        }, 4000);
     } catch(e) {}
 });
 
 window.addEventListener('popstate', (e) => {
     try {
-        if (e.state && e.state.id) openMovie(e.state.id, e.state.type || 'movie', false, false); 
-        else { closeMovieModal(false); showHome(); }
+        if (e.state && e.state.id) { openMovie(e.state.id, e.state.type || 'movie', false, false); return; }
+        closeMovieModal(false);
+        if (location.pathname.startsWith('/category/')) showCatalog(e.state || {}, true);
+        else showHome();
     } catch(err) { showHome(); }
 });
 </script>
@@ -8292,8 +8434,9 @@ function generateCanonicalUrl(type, params) {
     }
 
     if (type === 'movie' || type === 'tv') {
+        if (params && params.path) return baseUrl + params.path;
         if (params && params.id) {
-            return baseUrl + '/?id=' + params.id + '&type=' + type;
+            return baseUrl + '/' + type + '/' + params.id;
         }
     }
 
@@ -8343,6 +8486,12 @@ function updatePageMeta(title, description, type, params) {
     const ogUrl = document.querySelector('meta[property="og:url"]');
     if (ogUrl) {
         ogUrl.setAttribute('content', canonicalUrl);
+    }
+
+    const ogImg = document.querySelector('meta[property="og:image"]');
+    if (ogImg) {
+        if (!ogImg.dataset.def) ogImg.dataset.def = ogImg.getAttribute('content') || '';
+        ogImg.setAttribute('content', (params && params.image) ? params.image : ogImg.dataset.def);
     }
 }
 

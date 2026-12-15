@@ -615,6 +615,29 @@
             </div>
           </div>
           <div class="slots-guide" style="margin-top:16px;">
+            <h3 style="margin-bottom:16px;">Налаштування сайту</h3>
+            <div style="color:var(--muted);font-size:13px;margin-bottom:14px;line-height:1.7;">
+              Зберігаються в Firestore (settings/config) і застосовуються на сайті одразу.
+            </div>
+            <div class="form-group" style="max-width:480px;">
+              <label>OMDb API ключ (рейтинги IMDb, Rotten Tomatoes, Metacritic)</label>
+              <input type="text" id="cfg-omdb" placeholder="Безкоштовний ключ: omdbapi.com/apikey.aspx">
+            </div>
+            <div class="form-group" style="max-width:480px;">
+              <label>Посилання для заставки перед плеєром (порожнє — заставки немає)</label>
+              <input type="text" id="cfg-adlink" placeholder="https://...">
+            </div>
+            <div class="form-group" style="max-width:480px;">
+              <label style="display:flex;gap:8px;align-items:center;cursor:pointer;">
+                <input type="checkbox" id="cfg-playerads" style="width:auto;"> Показувати заставку перед плеєром
+              </label>
+              <label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:8px;">
+                <input type="checkbox" id="cfg-workerkey" style="width:auto;"> Ключ TMDB підставляє Cloudflare Worker (вмикати лише після оновлення Worker'а)
+              </label>
+            </div>
+            <button class="btn-save" onclick="saveSiteSettings()">Зберегти налаштування</button>
+          </div>
+          <div class="slots-guide" style="margin-top:16px;">
             <h3 style="margin-bottom:16px;">Захист від AdBlock</h3>
             <div style="color:var(--muted);font-size:13px;margin-bottom:14px;line-height:1.7;">
               Показує повідомлення з проханням вимкнути блокувальник реклами.<br>
@@ -1335,6 +1358,33 @@
     }).catch(() => {});
   }
 
+  function loadSiteSettings() {
+    if (!db) return;
+    db.collection('settings').doc('config').get().then(doc => {
+      const d = doc.exists ? doc.data() : {};
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      set('cfg-omdb', d.omdbKey);
+      set('cfg-adlink', d.playerAdLink);
+      const pa = document.getElementById('cfg-playerads'); if (pa) pa.checked = !!d.playerAdsEnabled;
+      const wk = document.getElementById('cfg-workerkey'); if (wk) wk.checked = d.tmdbWorkerKey === true;
+    }).catch(() => {});
+  }
+
+  function saveSiteSettings() {
+    if (!db) { showToast('Firebase недоступний', true); return; }
+    const adLink = (document.getElementById('cfg-adlink').value || '').trim();
+    if (adLink && !/^https?:\/\//i.test(adLink)) { showToast('Посилання має починатися з https://', true); return; }
+    db.collection('settings').doc('config').set({
+      omdbKey: (document.getElementById('cfg-omdb').value || '').trim(),
+      playerAdLink: adLink,
+      playerAdsEnabled: document.getElementById('cfg-playerads').checked,
+      tmdbWorkerKey: document.getElementById('cfg-workerkey').checked,
+      updatedAt: new Date().toISOString()
+    }, { merge: true })
+      .then(() => showToast('Налаштування збережено'))
+      .catch(e => showToast('Помилка збереження: ' + (e.message || ''), true));
+  }
+
   function saveMonetag() {
     const id = (document.getElementById('monetag-id').value || '').trim();
     if (!db) { showToast('Firebase недоступний', true); return; }
@@ -1621,6 +1671,7 @@
     startAdsListener();
     startKeysListener();
     loadAntiAdblockSetting();
+    loadSiteSettings();
     loadPagesData();
   }
 

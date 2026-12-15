@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>КіноБаза</title>
+<meta name="robots" content="noindex">
+<style>body{margin:0;background:#0d0d0d;color:#aaa;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh}a{color:#e50914}</style>
+</head>
+<body>
+<p id="msg">Завантаження…</p>
+<script>
+(function(){
+  // GitHub Pages віддає цю сторінку для адрес без файлу (наприклад /movie/123 поза sitemap).
+  // Підвантажуємо сайт — він сам відкриє потрібний фільм за адресою.
+  var p = location.pathname;
+  if (!/^\/(movie|tv|category)\//.test(p)) {
+    document.getElementById('msg').innerHTML = 'Сторінку не знайдено. <a href="/">На головну</a>';
+    return;
+  }
+  fetch('/index.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(h){
+    h=h.replace(/<head([^>]*)>/i,'<head$1><base href="/">');
+    document.open();document.write(h);document.close();
+  }).catch(function(){location.replace('/');});
+})();
+</script>
+</body>
+</html>
