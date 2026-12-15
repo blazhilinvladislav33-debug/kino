@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Каталог серіалів — дивитись онлайн | КіноБаза</title>
+<meta name="description" content="Серіали онлайн українською: фільтри за жанром, роком, країною та рейтингом.">
+<link rel="canonical" href="https://kinobaza.site/category/tv">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="КіноБаза">
+<meta property="og:title" content="Каталог серіалів">
+<meta property="og:description" content="Серіали онлайн українською: фільтри за жанром, роком, країною та рейтингом.">
+<meta property="og:image" content="https://kinobaza.site/icons/icon-512x512.png">
+<meta property="og:url" content="https://kinobaza.site/category/tv">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e50914">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Каталог серіалів","url":"https://kinobaza.site/category/tv","description":"Серіали онлайн українською: фільтри за жанром, роком, країною та рейтингом."}</script>
+<style>body{margin:0;background:#0d0d0d;color:#eee;font-family:system-ui,sans-serif}main{max-width:820px;margin:0 auto;padding:24px}img{max-width:200px;border-radius:8px;float:left;margin:0 20px 12px 0}a{color:#e50914}</style>
+</head>
+<body>
+<main>
+<h1>Каталог серіалів</h1>
+
+<p>Серіали онлайн українською: фільтри за жанром, роком, країною та рейтингом.</p>
+<p><a href="/">КіноБаза — фільми та серіали онлайн</a></p>
+</main>
+<script>
+(function(){
+  // Завантажуємо сам сайт, адреса лишається /category/...
+  fetch('/index.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(h){
+    h=h.replace(/<head([^>]*)>/i,'<head$1><base href="/">');
+    document.open();document.write(h);document.close();
+  }).catch(function(){location.replace('/');});
+})();
+</script>
+</body>
+</html>
