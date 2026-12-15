@@ -1,7 +1,7 @@
 // КіноБаза — service worker
 // Сторінки: спочатку мережа, кеш лише як запасний варіант офлайн (сайт завжди актуальний).
 // Іконки/маніфест: з кешу. Сторонні домени (TMDB, плеєри, Firebase, реклама) не чіпаємо.
-const CACHE = 'kinobaza-v2';
+const CACHE = 'kinobaza-v3';
 const PRECACHE = ['/', '/index.html', '/manifest.json', '/icons/icon-192x192.png', '/icons/icon-512x512.png'];
 
 self.addEventListener('install', event => {
@@ -44,6 +44,20 @@ self.addEventListener('fetch', event => {
   // Сама головна, яку підвантажують сторінки /movie/...: мережа → кеш
   if (url.pathname === '/index.html') {
     event.respondWith(fetch(req).catch(() => caches.match('/index.html')));
+    return;
+  }
+
+  // JS/CSS з хешем у назві ніколи не змінюються — віддаємо з кешу
+  if (url.pathname.startsWith('/assets/')) {
+    event.respondWith(
+      caches.match(req).then(cached => cached || fetch(req).then(res => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }))
+    );
     return;
   }
 

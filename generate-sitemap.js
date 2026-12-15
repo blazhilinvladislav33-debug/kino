@@ -11,6 +11,16 @@ const SITE_URL = 'https://kinobaza.site';
 const IMG = 'https://image.tmdb.org/t/p/';
 const MOVIES_PAGES = 150; // 150 сторінок * 20 = 3000 фільмів
 const TV_PAGES = 50;      // 50 сторінок * 20 = 1000 серіалів
+// Жанри — ті самі slug, що й у index.html (GENRE_SLUGS)
+const GENRES = [
+    { slug: 'action', id: 28, name: 'Бойовики' }, { slug: 'adventure', id: 12, name: 'Пригоди' }, { slug: 'comedy', id: 35, name: 'Комедії' },
+    { slug: 'crime', id: 80, name: 'Кримінал' }, { slug: 'documentary', id: 99, name: 'Документальні' }, { slug: 'drama', id: 18, name: 'Драми' },
+    { slug: 'family', id: 10751, name: 'Сімейні' }, { slug: 'fantasy', id: 14, name: 'Фентезі' }, { slug: 'history', id: 36, name: 'Історичні' },
+    { slug: 'horror', id: 27, name: 'Жахи' }, { slug: 'music', id: 10402, name: 'Музичні' }, { slug: 'mystery', id: 9648, name: 'Детективи' },
+    { slug: 'romance', id: 10749, name: 'Мелодрами' }, { slug: 'science-fiction', id: 878, name: 'Фантастика' }, { slug: 'thriller', id: 53, name: 'Трилери' },
+    { slug: 'war', id: 10752, name: 'Військові' }, { slug: 'western', id: 37, name: 'Вестерни' }
+];
+const GENRE_BY_ID = Object.fromEntries(GENRES.map(g => [g.id, g]));
 const CATEGORIES = [
     { slug: 'movie', title: 'Каталог фільмів', desc: 'Фільми онлайн українською: фільтри за жанром, роком, країною та рейтингом.' },
     { slug: 'tv', title: 'Каталог серіалів', desc: 'Серіали онлайн українською: фільтри за жанром, роком, країною та рейтингом.' },
@@ -34,9 +44,9 @@ function esc(s) {
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function fetchTMDB(endpoint, page) {
+function fetchTMDB(endpoint, page, extra = '') {
     return new Promise((resolve, reject) => {
-        const url = `https://api.themoviedb.org/3${endpoint}?api_key=${TMDB_KEY}&language=uk-UA&sort_by=popularity.desc&page=${page}`;
+        const url = `https://api.themoviedb.org/3${endpoint}?api_key=${TMDB_KEY}&language=uk-UA` + (page ? `&sort_by=popularity.desc&page=${page}` : '') + extra;
         https.get(url, (res) => {
             let data = '';
             res.on('data', chunk => data += chunk);
@@ -62,7 +72,12 @@ function stubHtml(item) {
         image,
         description: item.overview || undefined,
         datePublished: item.date || undefined,
-        aggregateRating: item.votes > 0 ? { '@type': 'AggregateRating', ratingValue: item.rating, bestRating: 10, ratingCount: item.votes } : undefined
+        aggregateRating: item.votes > 0 ? { '@type': 'AggregateRating', ratingValue: item.rating, bestRating: 10, ratingCount: item.votes } : undefined,
+        trailer: item.trailer ? {
+            '@type': 'VideoObject', name: `${item.title} — трейлер`, description: item.overview || `Трейлер ${item.title}`,
+            thumbnailUrl: `https://i.ytimg.com/vi/${item.trailer.key}/hqdefault.jpg`, embedUrl: `https://www.youtube.com/embed/${item.trailer.key}`,
+            uploadDate: item.trailer.date || item.date || undefined
+        } : undefined
     };
     return `<!DOCTYPE html>
 <html lang="uk">
@@ -88,6 +103,9 @@ function stubHtml(item) {
 <h1>${esc(item.title + year)}</h1>
 ${item.poster ? `<img src="${IMG}w300${item.poster}" alt="${esc(item.title)}" width="200">` : ''}
 <p>${esc(item.overview || '')}</p>
+${item.trailer ? `<p><a href="https://www.youtube.com/watch?v=${esc(item.trailer.key)}" rel="noopener">▶ Трейлер: ${esc(item.title)}</a></p>` : ''}
+${(item.genreLinks || []).length ? `<p>Жанри: ${item.genreLinks.map(g => `<a href="/category/${g.slug}">${esc(g.name)}</a>`).join(', ')}</p>` : ''}
+${(item.related || []).length ? `<h2>${item.type === 'category' ? 'Популярне' : 'Схожі'}</h2><ul>${item.related.map(r => `<li><a href="${esc(r.path)}">${esc(r.title)}${r.year ? ` (${r.year})` : ''}</a></li>`).join('')}</ul>` : ''}
 <p><a href="/">КіноБаза — фільми та серіали онлайн</a></p>
 </main>
 <script>
@@ -118,7 +136,8 @@ async function collect(type, pages) {
                     id: m.id, type, title,
                     path: moviePath(type, m.id, title, m.original_title || m.original_name),
                     overview: m.overview || '', poster: m.poster_path || '', backdrop: m.backdrop_path || '',
-                    date, year: date.slice(0, 4), rating: m.vote_average || 0, votes: m.vote_count || 0
+                    date, year: date.slice(0, 4), rating: m.vote_average || 0, votes: m.vote_count || 0,
+                    genres: m.genre_ids || []
                 });
             });
             if (page % 10 === 0) console.log(`   ${type}: ${page}/${pages}`);
@@ -127,15 +146,56 @@ async function collect(type, pages) {
     return items;
 }
 
+// Офіційні трейлери з YouTube (TMDB /videos): українською, інакше англійською
+async function attachTrailers(items, concurrency = 8) {
+    let i = 0, found = 0;
+    async function worker() {
+        while (i < items.length) {
+            const it = items[i++];
+            try {
+                const d = await fetchTMDB(`/${it.type}/${it.id}/videos`, 0, '&include_video_language=uk,en,null');
+                const vids = (d && d.results || []).filter(v => v.site === 'YouTube' && v.key && (v.type === 'Trailer' || v.type === 'Teaser'));
+                vids.sort((a, b) => (a.iso_639_1 === 'uk' ? 0 : 1) - (b.iso_639_1 === 'uk' ? 0 : 1) || (a.type === 'Trailer' ? 0 : 1) - (b.type === 'Trailer' ? 0 : 1) || (b.official ? 1 : 0) - (a.official ? 1 : 0));
+                if (vids[0]) { it.trailer = { key: vids[0].key, name: vids[0].name || '', date: (vids[0].published_at || '').slice(0, 10) }; found++; }
+            } catch (e) {}
+        }
+    }
+    await Promise.all(Array.from({ length: concurrency }, worker));
+    console.log(`   🎞️ Трейлерів знайдено: ${found}`);
+}
+
+// Пов'язані сторінки: той самий жанр, найпопулярніші (для внутрішніх посилань)
+function relatedFor(it, byGenre) {
+    const g = it.genres[0];
+    if (!g || !byGenre[g]) return [];
+    return byGenre[g].filter(o => o !== it && o.type === it.type).slice(0, 12);
+}
+
 function writePages(items, rootDir) {
     // Повністю перебудовуємо папки movie/ і tv/, щоб не лишалось застарілих сторінок
     ['movie', 'tv', 'category'].forEach(d => fs.rmSync(path.join(rootDir, d), { recursive: true, force: true }));
+    const byGenre = {};
+    items.forEach(it => (it.genres || []).forEach(g => { (byGenre[g] = byGenre[g] || []).push(it); }));
+    Object.values(byGenre).forEach(arr => arr.sort((a, b) => b.votes - a.votes));
+    items.forEach(it => {
+        it.related = relatedFor(it, byGenre);
+        it.genreLinks = it.type === 'movie' ? (it.genres || []).map(g => GENRE_BY_ID[g]).filter(Boolean) : [];
+    });
     const seen = new Set();
+    // Сторінки жанрів /category/<slug>
+    GENRES.forEach(g => {
+        const dir = path.join(rootDir, 'category', g.slug);
+        fs.mkdirSync(dir, { recursive: true });
+        const top = (byGenre[g.id] || []).filter(o => o.type === 'movie').slice(0, 40);
+        fs.writeFileSync(path.join(dir, 'index.html'), stubHtml({ id: 0, type: 'category', title: `${g.name} — фільми`, overview: `${g.name} онлайн українською: найпопулярніші фільми жанру на КіноБазі.`, path: `/category/${g.slug}`, poster: '', backdrop: '', votes: 0, related: top }));
+    });
     // Сторінки каталогу (/category/movie тощо) — щоб працювали і на GitHub Pages
     CATEGORIES.forEach(c => {
         const dir = path.join(rootDir, 'category', c.slug);
         fs.mkdirSync(dir, { recursive: true });
-        fs.writeFileSync(path.join(dir, 'index.html'), stubHtml({ id: 0, type: 'category', title: c.title, overview: c.desc, path: `/category/${c.slug}`, poster: '', backdrop: '', votes: 0 }));
+        const pool = c.slug === 'tv' ? items.filter(o => o.type === 'tv') : c.slug === 'animation' ? (byGenre[16] || []) : items.filter(o => o.type === 'movie');
+        const top = [...pool].sort((a, b) => c.slug === 'top' ? (b.rating - a.rating) : (b.votes - a.votes)).filter(o => c.slug !== 'top' || o.votes > 1000).slice(0, 40);
+        fs.writeFileSync(path.join(dir, 'index.html'), stubHtml({ id: 0, type: 'category', title: c.title, overview: c.desc, path: `/category/${c.slug}`, poster: '', backdrop: '', votes: 0, related: top }));
     });
     items.forEach(it => {
         if (seen.has(it.path)) return; seen.add(it.path);
@@ -154,16 +214,26 @@ function sitemapXml(items) {
         { loc: `${SITE_URL}/category/tv`, priority: '0.9' },
         { loc: `${SITE_URL}/category/animation`, priority: '0.8' },
         { loc: `${SITE_URL}/category/top`, priority: '0.8' },
-        ...items.map(it => ({ loc: SITE_URL + it.path, priority: '0.7' }))
+        ...GENRES.map(g => ({ loc: `${SITE_URL}/category/${g.slug}`, priority: '0.8' })),
+        ...items.map(it => ({ loc: SITE_URL + it.path, priority: '0.7', it }))
     ];
     const seen = new Set();
+    const video = (it) => !it || !it.trailer ? '' : `
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/${esc(it.trailer.key)}/hqdefault.jpg</video:thumbnail_loc>
+      <video:title>${esc(it.title + (it.year ? ` (${it.year})` : '') + ' — трейлер')}</video:title>
+      <video:description>${esc((it.overview || `Трейлер ${it.title}`).slice(0, 2000))}</video:description>
+      <video:player_loc>https://www.youtube.com/embed/${esc(it.trailer.key)}</video:player_loc>${it.trailer.date ? `
+      <video:publication_date>${esc(it.trailer.date)}</video:publication_date>` : ''}
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>`;
     return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
 ${urls.filter(u => !seen.has(u.loc) && seen.add(u.loc)).map(u => `  <url>
     <loc>${esc(u.loc)}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>${u.priority}</priority>
+    <priority>${u.priority}</priority>${video(u.it)}
   </url>`).join('\n')}
 </urlset>`;
 }
@@ -175,9 +245,11 @@ async function main() {
     const tv = await collect('tv', TV_PAGES);
     const all = [...movies, ...tv];
     if (all.length < 100) { console.error('❌ Замало даних від TMDB — нічого не змінюю'); process.exit(1); }
+    console.log('🎞️ Шукаємо трейлери...');
+    await attachTrailers(all);
     const n = writePages(all, __dirname);
     fs.writeFileSync(path.join(__dirname, 'sitemap.xml'), sitemapXml(all));
-    console.log(`✅ ГОТОВО! Сторінок: ${n}, посилань у sitemap: ${n + 5}`);
+    console.log(`✅ ГОТОВО! Сторінок фільмів: ${n}, жанрів: ${GENRES.length}`);
 }
 
 if (require.main === module) main();

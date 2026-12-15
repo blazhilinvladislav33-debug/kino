@@ -1,0 +1,91 @@
+rules_version = '2';
+// Рекомендовані правила безпеки Firestore для КіноБази.
+// Як застосувати: Firebase Console → Firestore Database → Rules → вставити цей текст → Publish.
+// Головне, що вони закривають:
+//  • ніхто, крім адміна, не може змінити налаштування, рекламу, ключі, сторінки й плеєри;
+//  • користувач не може сам собі поставити role: 'admin' чи subscribed: true;
+//  • чужі бібліотеки, історія пошуку й прогрес перегляду недоступні іншим;
+//  • коментарі й відгуки може змінити чи видалити лише автор або адмін.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    // Поля, які користувач не може змінювати сам
+    function keepsPrivileges() {
+      return request.resource.data.get('role', 'user') == resource.data.get('role', 'user') &&
+             request.resource.data.get('subscribed', false) == resource.data.get('subscribed', false);
+    }
+
+    // ---- Публічні налаштування сайту: читають усі, змінює лише адмін
+    match /settings/{doc}       { allow read: if true; allow write: if isAdmin(); }
+    match /ads/{doc}            { allow read: if true; allow write: if isAdmin(); }
+    match /apiKeys/{doc}        { allow read: if true; allow write: if isAdmin(); }
+    match /pages/{doc}          { allow read: if true; allow write: if isAdmin(); }
+    match /custom_streams/{doc} { allow read: if true; allow write: if isAdmin(); }
+    match /admins/{uid}         { allow read: if isMe(uid) || isAdmin(); allow write: if isAdmin(); }
+
+    // ---- Користувачі
+    match /users/{uid} {
+      allow read: if signedIn();   // потрібне для пошуку друзів
+      allow create: if isMe(uid) &&
+        request.resource.data.get('role', 'user') == 'user' &&
+        request.resource.data.get('subscribed', false) == false;
+      allow update: if (isMe(uid) && keepsPrivileges()) || isAdmin();
+      allow delete: if isAdmin();
+
+      // Друзі: свій список + дозволено додати/прибрати себе в списку друга
+      match /friends/{friendUid} {
+        allow read: if isMe(uid);
+        allow write: if isMe(uid) || isMe(friendUid);
+      }
+      // Особисте: бібліотека, списки, історія пошуку, прогрес перегляду тощо
+      match /{sub}/{docId} {
+        allow read, write: if isMe(uid) || isAdmin();
+      }
+    }
+
+    // ---- Коментарі та відгуки: читають усі, пише лише автор
+    match /comments/{id} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid &&
+        request.resource.data.get('text', '').size() <= 2000 &&
+        (!('rating' in request.resource.data) || (request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 10));
+      allow update: if (signedIn() && resource.data.userId == request.auth.uid &&
+                        request.resource.data.userId == resource.data.userId) || isAdmin();
+      allow delete: if (signedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+    }
+    match /movie_reviews/{id} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if (signedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+    }
+
+    // ---- Персональні колекції з userId у документі
+    match /user_playlists/{id} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if (signedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+    }
+    match /user_notification_prefs/{uid} { allow read, write: if isMe(uid); }
+    match /notifications/{id} {
+      allow read, update, delete: if signedIn() && resource.data.get('userId', '') == request.auth.uid;
+      allow create: if signedIn();
+    }
+    match /recommendations/{id} {
+      allow read: if signedIn();
+      allow write: if signedIn();
+    }
+
+    // ---- Статистика: дописувати можуть усі, читати лише адмін
+    match /analytics/{id}    { allow create: if true; allow read, update, delete: if isAdmin(); }
+    match /movies_views/{id} { allow read: if true; allow create, update: if true; allow delete: if isAdmin(); }
+
+    // Усе інше — закрито
+    match /{document=**} { allow read, write: if false; }
+  }
+}

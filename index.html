@@ -365,6 +365,13 @@
     .m-ext-chip.imdb { background:#f5c518; color:#000; }
     .m-ext-chip.rt { background:#fa320a; color:#fff; }
     .m-ext-chip.mc { background:#66cc33; color:#000; }
+    .m-ext-chip.kb { background:var(--accent); color:#fff; }
+    .m-ext-chip.kb small { opacity:.8; font-weight:400; }
+    .ur-pick { display:flex; align-items:center; gap:2px; margin-bottom:8px; flex-wrap:wrap; }
+    .ur-pick button { background:none; border:none; color:var(--dim); font-size:20px; cursor:pointer; padding:0 1px; line-height:1; }
+    .ur-pick button.on { color:#f5c518; }
+    .ur-pick span { margin-left:8px; font-size:12px; color:var(--muted); }
+    .ur-badge { font-size:11px; color:#f5c518; margin-left:6px; font-weight:600; }
     .m-skel-bd { height:300px; background:var(--bg3); }
     .m-skel-body { padding:24px; display:flex; flex-direction:column; gap:12px; }
     .m-skel-line { height:14px; border-radius:4px; background:var(--bg3); }
@@ -898,6 +905,7 @@
       gap: 12px;
     }
 
+    a.m-card { display:block; color:inherit; text-decoration:none; }
     .m-card {
       background: var(--bg3);
       border-radius: 9px;
@@ -4813,16 +4821,16 @@ function card(m, badge) {
     const badgeHtml = badge ? `<div class="c-badge ${badge.cls}">${badge.txt}</div>` : '';
 
     return `
-    <div class="m-card" onclick="openMovie(${m.id},'${mtype}',false,true)" title="${escapeHtml(title)}">
+    <a class="m-card" href="${moviePath(mtype, m.id, title, m.original_title || m.original_name)}" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return;event.preventDefault();openMovie(${m.id},'${mtype}',false,true)" title="${escapeHtml(title)}">
         ${poster}${ph}
         <div class="c-ov"></div>
         ${badgeHtml}
-        <button class="${isFav ? 'c-fav faved' : 'c-fav'}" data-fav-id="${m.id}" onclick="event.stopPropagation();toggleFav(${m.id},'${mtype}',this)">${isFav ? '❤️' : '🤍'}</button>
+        <button class="${isFav ? 'c-fav faved' : 'c-fav'}" data-fav-id="${m.id}" onclick="event.preventDefault();event.stopPropagation();toggleFav(${m.id},'${mtype}',this)">${isFav ? '❤️' : '🤍'}</button>
         <div class="c-info">
             <div class="c-title">${escapeHtml(title)}</div>
             <div class="c-meta"><span class="c-year">${year}</span><span class="c-rat">⭐ ${rat}</span></div>
         </div>
-    </div>`;
+    </a>`;
 }
 
 async function loadGrid(id, ep, params = {}, badge = null, limit = 12) {
@@ -5239,6 +5247,7 @@ if (typeof updateUserWatchingStatus === 'function') {
             <div class="m-metas">
                 <span class="m-rat">★ ${rat}</span>
                 <span class="m-ext-ratings" id="m-ext-ratings"></span>
+                <span class="m-ext-ratings" id="m-viewer-rating"></span>
                 ${data.runtime ? `<span class="m-dur">${data.runtime} хв</span>` : ''}
                 ${data.number_of_seasons ? `<span class="m-dur">${data.number_of_seasons} сез.</span>` : ''}
             </div>
@@ -6482,7 +6491,7 @@ function loadComments(id, type) {
         const wrap = document.getElementById('comment-form-wrap');
         if (!wrap) return;
         if (typeof currentUser !== 'undefined' && currentUser) {
-            wrap.innerHTML = `<textarea id="new-comment-text" placeholder="Напишіть свій відгук..." style="width:100%;background:var(--bg3);border:1px solid var(--border);color:#fff;border-radius:8px;padding:10px;font-family:inherit;font-size:13px;resize:vertical;min-height:60px;margin-bottom:8px;outline:none;"></textarea><button onclick="postComment('${id}')" style="background:var(--accent);color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer;">Надіслати</button>`;
+            wrap.innerHTML = `<div class="ur-pick" id="ur-pick">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button type="button" data-v="${n}" onclick="pickUserRating(${n})">★</button>`).join('')}<span id="ur-pick-val">Ваша оцінка</span></div><textarea id="new-comment-text" placeholder="Напишіть свій відгук..." style="width:100%;background:var(--bg3);border:1px solid var(--border);color:#fff;border-radius:8px;padding:10px;font-family:inherit;font-size:13px;resize:vertical;min-height:60px;margin-bottom:8px;outline:none;"></textarea><button onclick="postComment('${id}')" style="background:var(--accent);color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer;">Надіслати</button>`;
         } else {
             wrap.innerHTML = `<div style="background:var(--bg3);padding:14px;border-radius:8px;text-align:center;color:var(--muted);font-size:13px;">Щоб залишити коментар, <span style="color:var(--accent);cursor:pointer;" onclick="openAuth('login')">увійдіть в акаунт</span>.</div>`;
         }
@@ -6494,6 +6503,24 @@ function loadComments(id, type) {
 }
 
 let commentsUnsubscribe = null, currentFbComments = [];
+let userRatingPick = 0;
+
+function pickUserRating(n) {
+    userRatingPick = n;
+    document.querySelectorAll('#ur-pick button').forEach(b => b.classList.toggle('on', Number(b.dataset.v) <= n));
+    const v = document.getElementById('ur-pick-val');
+    if (v) v.textContent = n ? `${n}/10` : 'Ваша оцінка';
+}
+
+// Середня оцінка глядачів КіноБази (з коментарів з оцінкою)
+function _renderViewerRating(list) {
+    const box = document.getElementById('m-viewer-rating');
+    if (!box) return;
+    const rated = (list || []).filter(c => c.rating >= 1 && c.rating <= 10);
+    if (!rated.length) { box.innerHTML = ''; return; }
+    const avg = rated.reduce((s, c) => s + c.rating, 0) / rated.length;
+    box.innerHTML = `<span class="m-ext-chip kb" title="Оцінка глядачів КіноБази">КіноБаза ${avg.toFixed(1)} <small>(${rated.length})</small></span>`;
+}
 function renderAllComments(id, tmdbReviews) {
     if (commentsUnsubscribe) commentsUnsubscribe();
     if (typeof db === 'undefined' || !db || !currentModalId) return _drawComments(tmdbReviews);
@@ -6507,10 +6534,13 @@ function renderAllComments(id, tmdbReviews) {
                     return {
                         author: data.authorName || 'Невідомо',
                         content: data.text || '',
+                        rating: Number(data.rating) || 0,
+                        userId: data.userId || '',
                         date: new Date(data.createdAt || Date.now()),
                         source: 'firebase'
                     };
-                }).filter(c => c && c.content);
+                }).filter(c => c && (c.content || c.rating));
+                _renderViewerRating(currentFbComments);
                 _drawComments([...currentFbComments, ...tmdbReviews].sort((a,b) => new Date(b.date) - new Date(a.date)));
             } catch(mapErr) {
                 console.error('⚠️ Помилка обробки коментарів:', mapErr);
@@ -6532,7 +6562,7 @@ function _drawComments(arr) {
         if (!list) return;
         if (!arr.length) { list.innerHTML = `<div style="color:var(--muted);font-size:13px;">Поки що немає коментарів. Будьте першим!</div>`; return; }
         
-        list.innerHTML = arr.map(c => `<div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-weight:700;font-size:13px;color:#fff;">${escapeHtml(c.author)} ${c.source==='tmdb'?'<span style="font-size:10px;color:var(--accent);background:rgba(229,9,20,0.1);padding:2px 6px;border-radius:4px;margin-left:5px;">TMDB</span>':''}</span><span style="font-size:11px;color:var(--dim);">${c.date.toLocaleDateString('uk-UA')}</span></div><div style="font-size:13px;color:var(--muted);line-height:1.5;">${escapeHtml(c.content).replace(/\n/g, '<br>')}</div></div>`).join('');
+        list.innerHTML = arr.map(c => `<div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-weight:700;font-size:13px;color:#fff;">${escapeHtml(c.author)} ${c.rating ? `<span class="ur-badge">★ ${c.rating}/10</span>` : ''} ${c.source==='tmdb'?'<span style="font-size:10px;color:var(--accent);background:rgba(229,9,20,0.1);padding:2px 6px;border-radius:4px;margin-left:5px;">TMDB</span>':''}</span><span style="font-size:11px;color:var(--dim);">${c.date.toLocaleDateString('uk-UA')}</span></div><div style="font-size:13px;color:var(--muted);line-height:1.5;">${escapeHtml(c.content).replace(/\n/g, '<br>')}</div></div>`).join('');
     } catch(e) {}
 }
 
@@ -6540,10 +6570,23 @@ async function postComment(movieId) {
     try {
         if (typeof currentUser === 'undefined' || !currentUser || !db) return;
         const textEl = document.getElementById('new-comment-text');
-        if(!textEl || !textEl.value.trim()) return;
-        
-        await db.collection('comments').add({ movieId: String(movieId), userId: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split('@')[0], text: textEl.value.trim(), createdAt: new Date().toISOString() });
-        textEl.value = ''; showToast('Коментар додано!');
+        const text = textEl ? textEl.value.trim() : '';
+        if (!text && !userRatingPick) { showToast('Напишіть відгук або поставте оцінку'); return; }
+        if (text.length > 2000) { showToast('Відгук задовгий (до 2000 символів)'); return; }
+
+        // Одна оцінка від користувача на фільм: якщо вже оцінював — нова замінює стару
+        const doc = { movieId: String(movieId), userId: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split('@')[0], text, createdAt: new Date().toISOString() };
+        if (userRatingPick) {
+            doc.rating = userRatingPick;
+            try {
+                const prev = await db.collection('comments').where('movieId', '==', String(movieId)).where('userId', '==', currentUser.uid).get();
+                for (const d of prev.docs) { if (d.data().rating) await d.ref.update({ rating: firebase.firestore.FieldValue.delete() }); }
+            } catch (e) {}
+        }
+        await db.collection('comments').add(doc);
+        if (textEl) textEl.value = '';
+        userRatingPick = 0; pickUserRating(0);
+        showToast('Дякуємо за відгук!');
     } catch(e) { showToast('Помилка додавання коментаря'); }
 }
 
@@ -6632,7 +6675,7 @@ function renderLibraryGrid() {
             ${posterHtml}
             <div class="c-ov"></div>
             ${extraBadge}
-            <button class="${isFav ? 'c-fav faved' : 'c-fav'}" onclick="event.stopPropagation();toggleFav(${m.id},'${mtype}',this)">${isFav ? '❤️' : '🤍'}</button>
+            <button class="${isFav ? 'c-fav faved' : 'c-fav'}" onclick="event.preventDefault();event.stopPropagation();toggleFav(${m.id},'${mtype}',this)">${isFav ? '❤️' : '🤍'}</button>
             <div class="c-info">
                 <div class="c-title">${escapeHtml(m.title)}</div>
                 <div class="c-meta"><span class="c-year">${m.year || ''}</span><span class="c-rat">⭐ ${m.rating ? Number(m.rating).toFixed(1) : '—'}</span></div>
@@ -7046,6 +7089,16 @@ function getModalSkeletonHtml() {
 // =====================================================================
 // ЗАПУСК ДОДАТКУ ТА РОУТИНГ
 // =====================================================================
+// Сторінки жанрів /category/<slug> (ті самі, що генерує generate-sitemap.js)
+const GENRE_SLUGS = {
+    'action': { id: 28, name: 'Бойовики' }, 'adventure': { id: 12, name: 'Пригоди' }, 'comedy': { id: 35, name: 'Комедії' },
+    'crime': { id: 80, name: 'Кримінал' }, 'documentary': { id: 99, name: 'Документальні' }, 'drama': { id: 18, name: 'Драми' },
+    'family': { id: 10751, name: 'Сімейні' }, 'fantasy': { id: 14, name: 'Фентезі' }, 'history': { id: 36, name: 'Історичні' },
+    'horror': { id: 27, name: 'Жахи' }, 'music': { id: 10402, name: 'Музичні' }, 'mystery': { id: 9648, name: 'Детективи' },
+    'romance': { id: 10749, name: 'Мелодрами' }, 'science-fiction': { id: 878, name: 'Фантастика' }, 'thriller': { id: 53, name: 'Трилери' },
+    'war': { id: 10752, name: 'Військові' }, 'western': { id: 37, name: 'Вестерни' }
+};
+
 function bootstrapApp() {
     if (isAppReady) return;
     isAppReady = true;
@@ -7064,7 +7117,8 @@ function bootstrapApp() {
             if (id) openMovie(id, parts[0], false, false);
         } else if (parts[0] === 'category') {
             const c = parts[1] || 'movie';
-            if (c === 'tv') showCatalog({ type: 'tv' }, true);
+            if (GENRE_SLUGS[c]) showCatalog({ type: 'movie', genre: String(GENRE_SLUGS[c].id) }, true);
+            else if (c === 'tv') showCatalog({ type: 'tv' }, true);
             else if (c === 'animation') showCatalog({ type: 'movie', genre: '16' }, true);
             else if (c === 'top') showCatalog({ type: 'movie', sort: 'vote_average.desc' }, true);
             else showCatalog({ type: 'movie' }, true);

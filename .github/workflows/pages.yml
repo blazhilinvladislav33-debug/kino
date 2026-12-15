@@ -29,8 +29,10 @@ jobs:
         with:
           ref: main
       - uses: actions/configure-pages@v5
+      - name: Збірка сайту (винесення JS/CSS у кешовані файли)
+        run: node tools/build.js
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
