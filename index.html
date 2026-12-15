@@ -4050,7 +4050,7 @@ function slugify(text) {
 function moviePath(type, id, title, originalTitle) {
     const t = (type === 'tv') ? 'tv' : 'movie';
     const slug = slugify(title) || slugify(originalTitle);
-    return `/${t}/${id}${slug ? '-' + slug : ''}`;
+    return `${langPrefix()}/${t}/${id}${slug ? '-' + slug : ''}`;
 }
 
 function showToast(msg) {
@@ -4119,6 +4119,96 @@ const TRANSLATIONS = {
     ft_genres: "Genres", ft_nav: "Navigation", ft_serv: "Service",
     btn_search: "Search", btn_profile: "Profile",
     lbl_pass: "Password", forgot_pass: "Forgot password?", or: "or", log_google: "Login with Google", no_acc: "Don't have an account?", lbl_name: "Name", ph_name: "Your name", reg_google: "Register with Google", has_acc: "Already have an account?"
+  },
+  pl: {
+    nav_home: "Strona główna", nav_movies: "Filmy", nav_tv: "Seriale", nav_cartoons: "Animacje",
+    nav_docs: "Dokumentalne", nav_top: "Najlepiej oceniane", nav_classic: "Klasyka",
+    search_ph: "Szukaj filmów...", app: "Aplikacja", login: "Zaloguj", register: "Rejestracja",
+    ud_fav: "Ulubione", ud_wl: "Do obejrzenia", ud_watch: "Obejrzane", ud_admin: "Panel admina", ud_logout: "Wyloguj",
+    badge_new: "Nowość", btn_watch: "Oglądaj", btn_more: "Szczegóły",
+    g_all: "Wszystkie", g_act: "Akcja", g_com: "Komedia", g_dra: "Dramat", g_hor: "Horror", g_mel: "Romans", g_fan: "Sci-Fi", g_fnt: "Fantasy", g_ani: "Animacja", g_doc: "Dokumentalny", g_thr: "Thriller", g_adv: "Przygodowy",
+    btn_close: "✕ Zamknij", sf_all: "Wszystko", sf_movies: "Filmy", sf_tv: "Seriale", btn_more_load: "Załaduj więcej",
+    cat_title_m: "Katalog filmów", cat_title_t: "Katalog seriali", btn_home_back: "← Strona główna",
+    flt_type: "Typ", flt_genre: "Gatunek", flt_country: "Kraj", flt_year: "Rok", flt_rating: "Ocena", flt_sort: "Sortuj",
+    btn_apply: "Zastosuj", btn_reset: "Resetuj", ph_from: "Od", ph_to: "Do",
+    lib_title: "Moja biblioteka", btn_back: "← Wstecz",
+    h_cont: "Kontynuuj oglądanie", btn_all_watched: "Wszystkie obejrzane →",
+    h_new: "Nowe filmy", all: "Wszystkie →", h_pop: "Popularne", h_top: "Najlepiej oceniane", h_tv: "Seriale", h_classic: "Klasyka kina", h_90s: "Filmy lat 90.", h_00s: "Filmy lat 2000.",
+    ft_genres: "Gatunki", ft_nav: "Nawigacja", ft_serv: "Serwis",
+    btn_search: "Szukaj", btn_profile: "Profil",
+    lbl_pass: "Hasło", forgot_pass: "Nie pamiętasz hasła?", or: "lub", log_google: "Zaloguj przez Google", no_acc: "Nie masz konta?", lbl_name: "Imię", ph_name: "Twoje imię", reg_google: "Zarejestruj przez Google", has_acc: "Masz już konto?"
+  },
+  de: {
+    nav_home: "Startseite", nav_movies: "Filme", nav_tv: "Serien", nav_cartoons: "Animation",
+    nav_docs: "Dokumentationen", nav_top: "Bestbewertet", nav_classic: "Klassiker",
+    search_ph: "Filme suchen...", app: "App", login: "Anmelden", register: "Registrieren",
+    ud_fav: "Favoriten", ud_wl: "Später ansehen", ud_watch: "Gesehen", ud_admin: "Adminbereich", ud_logout: "Abmelden",
+    badge_new: "Neu", btn_watch: "Ansehen", btn_more: "Details",
+    g_all: "Alle", g_act: "Action", g_com: "Komödie", g_dra: "Drama", g_hor: "Horror", g_mel: "Liebesfilm", g_fan: "Science-Fiction", g_fnt: "Fantasy", g_ani: "Animation", g_doc: "Dokumentarfilm", g_thr: "Thriller", g_adv: "Abenteuer",
+    btn_close: "✕ Schließen", sf_all: "Alle", sf_movies: "Filme", sf_tv: "Serien", btn_more_load: "Mehr laden",
+    cat_title_m: "Filmkatalog", cat_title_t: "Serienkatalog", btn_home_back: "← Startseite",
+    flt_type: "Typ", flt_genre: "Genre", flt_country: "Land", flt_year: "Jahr", flt_rating: "Bewertung", flt_sort: "Sortieren",
+    btn_apply: "Anwenden", btn_reset: "Zurücksetzen", ph_from: "Von", ph_to: "Bis",
+    lib_title: "Meine Bibliothek", btn_back: "← Zurück",
+    h_cont: "Weiterschauen", btn_all_watched: "Alle gesehenen →",
+    h_new: "Neue Filme", all: "Alle →", h_pop: "Beliebt", h_top: "Bestbewertet", h_tv: "Serien", h_classic: "Filmklassiker", h_90s: "Filme der 90er", h_00s: "Filme der 2000er",
+    ft_genres: "Genres", ft_nav: "Navigation", ft_serv: "Service",
+    btn_search: "Suche", btn_profile: "Profil",
+    lbl_pass: "Passwort", forgot_pass: "Passwort vergessen?", or: "oder", log_google: "Mit Google anmelden", no_acc: "Noch kein Konto?", lbl_name: "Name", ph_name: "Dein Name", reg_google: "Mit Google registrieren", has_acc: "Bereits ein Konto?"
+  },
+  it: {
+    nav_home: "Home", nav_movies: "Film", nav_tv: "Serie TV", nav_cartoons: "Animazione",
+    nav_docs: "Documentari", nav_top: "I più votati", nav_classic: "Classici",
+    search_ph: "Cerca film...", app: "App", login: "Accedi", register: "Registrati",
+    ud_fav: "Preferiti", ud_wl: "Da guardare", ud_watch: "Visti", ud_admin: "Pannello admin", ud_logout: "Esci",
+    badge_new: "Novità", btn_watch: "Guarda", btn_more: "Dettagli",
+    g_all: "Tutti", g_act: "Azione", g_com: "Commedia", g_dra: "Dramma", g_hor: "Horror", g_mel: "Romantico", g_fan: "Fantascienza", g_fnt: "Fantasy", g_ani: "Animazione", g_doc: "Documentario", g_thr: "Thriller", g_adv: "Avventura",
+    btn_close: "✕ Chiudi", sf_all: "Tutto", sf_movies: "Film", sf_tv: "Serie TV", btn_more_load: "Carica altro",
+    cat_title_m: "Catalogo film", cat_title_t: "Catalogo serie TV", btn_home_back: "← Home",
+    flt_type: "Tipo", flt_genre: "Genere", flt_country: "Paese", flt_year: "Anno", flt_rating: "Voto", flt_sort: "Ordina",
+    btn_apply: "Applica", btn_reset: "Reimposta", ph_from: "Da", ph_to: "A",
+    lib_title: "La mia libreria", btn_back: "← Indietro",
+    h_cont: "Continua a guardare", btn_all_watched: "Tutti i visti →",
+    h_new: "Nuovi film", all: "Tutti →", h_pop: "Popolari", h_top: "I più votati", h_tv: "Serie TV", h_classic: "Classici del cinema", h_90s: "Film anni '90", h_00s: "Film anni 2000",
+    ft_genres: "Generi", ft_nav: "Navigazione", ft_serv: "Servizio",
+    btn_search: "Cerca", btn_profile: "Profilo",
+    lbl_pass: "Password", forgot_pass: "Password dimenticata?", or: "oppure", log_google: "Accedi con Google", no_acc: "Non hai un account?", lbl_name: "Nome", ph_name: "Il tuo nome", reg_google: "Registrati con Google", has_acc: "Hai già un account?"
+  },
+  es: {
+    nav_home: "Inicio", nav_movies: "Películas", nav_tv: "Series", nav_cartoons: "Animación",
+    nav_docs: "Documentales", nav_top: "Mejor valoradas", nav_classic: "Clásicos",
+    search_ph: "Buscar películas...", app: "App", login: "Iniciar sesión", register: "Registrarse",
+    ud_fav: "Favoritos", ud_wl: "Ver más tarde", ud_watch: "Vistas", ud_admin: "Panel de admin", ud_logout: "Cerrar sesión",
+    badge_new: "Nuevo", btn_watch: "Ver", btn_more: "Detalles",
+    g_all: "Todos", g_act: "Acción", g_com: "Comedia", g_dra: "Drama", g_hor: "Terror", g_mel: "Romance", g_fan: "Ciencia ficción", g_fnt: "Fantasía", g_ani: "Animación", g_doc: "Documental", g_thr: "Suspense", g_adv: "Aventura",
+    btn_close: "✕ Cerrar", sf_all: "Todo", sf_movies: "Películas", sf_tv: "Series", btn_more_load: "Cargar más",
+    cat_title_m: "Catálogo de películas", cat_title_t: "Catálogo de series", btn_home_back: "← Inicio",
+    flt_type: "Tipo", flt_genre: "Género", flt_country: "País", flt_year: "Año", flt_rating: "Valoración", flt_sort: "Ordenar",
+    btn_apply: "Aplicar", btn_reset: "Restablecer", ph_from: "Desde", ph_to: "Hasta",
+    lib_title: "Mi biblioteca", btn_back: "← Atrás",
+    h_cont: "Seguir viendo", btn_all_watched: "Todas las vistas →",
+    h_new: "Películas nuevas", all: "Todas →", h_pop: "Populares", h_top: "Mejor valoradas", h_tv: "Series", h_classic: "Clásicos del cine", h_90s: "Películas de los 90", h_00s: "Películas de los 2000",
+    ft_genres: "Géneros", ft_nav: "Navegación", ft_serv: "Servicio",
+    btn_search: "Buscar", btn_profile: "Perfil",
+    lbl_pass: "Contraseña", forgot_pass: "¿Olvidaste tu contraseña?", or: "o", log_google: "Entrar con Google", no_acc: "¿No tienes cuenta?", lbl_name: "Nombre", ph_name: "Tu nombre", reg_google: "Registrarse con Google", has_acc: "¿Ya tienes cuenta?"
+  },
+  fr: {
+    nav_home: "Accueil", nav_movies: "Films", nav_tv: "Séries", nav_cartoons: "Animation",
+    nav_docs: "Documentaires", nav_top: "Les mieux notés", nav_classic: "Classiques",
+    search_ph: "Rechercher des films...", app: "Application", login: "Connexion", register: "Inscription",
+    ud_fav: "Favoris", ud_wl: "À regarder", ud_watch: "Vus", ud_admin: "Administration", ud_logout: "Déconnexion",
+    badge_new: "Nouveau", btn_watch: "Regarder", btn_more: "Détails",
+    g_all: "Tous", g_act: "Action", g_com: "Comédie", g_dra: "Drame", g_hor: "Horreur", g_mel: "Romance", g_fan: "Science-fiction", g_fnt: "Fantastique", g_ani: "Animation", g_doc: "Documentaire", g_thr: "Thriller", g_adv: "Aventure",
+    btn_close: "✕ Fermer", sf_all: "Tout", sf_movies: "Films", sf_tv: "Séries", btn_more_load: "Charger plus",
+    cat_title_m: "Catalogue de films", cat_title_t: "Catalogue de séries", btn_home_back: "← Accueil",
+    flt_type: "Type", flt_genre: "Genre", flt_country: "Pays", flt_year: "Année", flt_rating: "Note", flt_sort: "Trier",
+    btn_apply: "Appliquer", btn_reset: "Réinitialiser", ph_from: "De", ph_to: "À",
+    lib_title: "Ma bibliothèque", btn_back: "← Retour",
+    h_cont: "Continuer à regarder", btn_all_watched: "Tous les vus →",
+    h_new: "Nouveaux films", all: "Tous →", h_pop: "Populaires", h_top: "Les mieux notés", h_tv: "Séries", h_classic: "Classiques du cinéma", h_90s: "Films des années 90", h_00s: "Films des années 2000",
+    ft_genres: "Genres", ft_nav: "Navigation", ft_serv: "Service",
+    btn_search: "Rechercher", btn_profile: "Profil",
+    lbl_pass: "Mot de passe", forgot_pass: "Mot de passe oublié ?", or: "ou", log_google: "Se connecter avec Google", no_acc: "Pas encore de compte ?", lbl_name: "Nom", ph_name: "Votre nom", reg_google: "S'inscrire avec Google", has_acc: "Déjà un compte ?"
   }
 };
 
@@ -4147,7 +4237,20 @@ const LOCATION_LANGUAGES = {
   'default': ['en', 'uk', 'ru']
 };
 
-let siteLang = localStorage.getItem('kb_site_lang') || detectBrowserLanguage();
+// Мова з адреси (/en/..., /pl/...) має пріоритет — так працюють мовні сторінки для Google
+const PATH_LANG = (() => { const m = location.pathname.match(/^\/([a-z]{2})(\/|$)/); return (m && m[1] !== 'uk' && LANG_INFO[m[1]]) ? m[1] : null; })();
+let siteLang = PATH_LANG || localStorage.getItem('kb_site_lang') || detectBrowserLanguage();
+// Префікс адрес для поточної мови ('' для української)
+function langPrefix() { return (typeof siteLang !== 'undefined' && siteLang && siteLang !== 'uk' && LANG_INFO[siteLang]) ? `/${siteLang}` : ''; }
+function homePath() { return langPrefix() ? `${langPrefix()}/` : '/'; }
+// Мовна версія головної (/en/, /pl/ ...): власний canonical і мова документа
+if (PATH_LANG) {
+    try {
+        document.documentElement.lang = PATH_LANG;
+        const c = document.querySelector('link[rel="canonical"]'); if (c) c.href = 'https://kinobaza.site' + homePath();
+        const u = document.querySelector('meta[property="og:url"]'); if (u) u.content = 'https://kinobaza.site' + homePath();
+    } catch (e) {}
+}
 
 // Визначити мову браузера і локацію
 function detectBrowserLanguage() {
@@ -4169,15 +4272,15 @@ function detectBrowserLanguage() {
   }
 }
 
-// Отримати мови для поточної локації
+// Мови для меню: спершу ті, що підходять локації, далі всі інші
 function getAvailableLanguages() {
+  let first = LOCATION_LANGUAGES['default'];
   try {
     const lang = navigator.language || navigator.userLanguage;
     const country = lang.split('-')[1]?.toUpperCase() || 'default';
-    return LOCATION_LANGUAGES[country] || LOCATION_LANGUAGES['default'];
-  } catch (e) {
-    return LOCATION_LANGUAGES['default'];
-  }
+    first = LOCATION_LANGUAGES[country] || LOCATION_LANGUAGES['default'];
+  } catch (e) {}
+  return [...new Set([...first, ...Object.keys(LANG_INFO)])];
 }
 
 function getSiteLangParam() {
@@ -4247,6 +4350,10 @@ function setSiteLang(lang, e) {
   });
 
   updateUIStrings(lang);
+  try {
+      document.documentElement.lang = lang;
+      if (/^\/([a-z]{2}\/?)?$/.test(location.pathname)) history.replaceState(history.state, '', homePath());
+  } catch (err) {}
 
   if (dbReady) {
     initSite();
@@ -5079,11 +5186,11 @@ const PAGE_IDS = ['about', 'contacts', 'terms', 'dmca', 'privacy'];
 
 // «Хлібні крихти»: Головна › Жанр › Фільм (+ розмітка BreadcrumbList для Google)
 function _breadcrumbParts(type, data, title) {
-    const parts = [{ name: 'КіноБаза', path: '/' }];
-    if (type === 'tv') parts.push({ name: 'Серіали', path: '/category/tv' });
+    const parts = [{ name: 'КіноБаза', path: homePath() }];
+    if (type === 'tv') parts.push({ name: 'Серіали', path: `${langPrefix()}/category/tv` });
     else {
         const g = (data.genres || []).map(x => Object.entries(GENRE_SLUGS).find(([, v]) => v.id === x.id)).find(Boolean);
-        parts.push(g ? { name: g[1].name, path: `/category/${g[0]}` } : { name: 'Фільми', path: '/category/movie' });
+        parts.push(g ? { name: g[1].name, path: `${langPrefix()}/category/${g[0]}` } : { name: 'Фільми', path: `${langPrefix()}/category/movie` });
     }
     parts.push({ name: title, path: moviePath(type, data.id, title, data.original_title || data.original_name) });
     return parts;
@@ -5096,7 +5203,7 @@ function _breadcrumbHtml(type, data, title) {
         el.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
             itemListElement: parts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, item: 'https://kinobaza.site' + p.path })) });
         return `<nav class="m-crumbs" aria-label="Навігація">${parts.slice(0, -1).map(p =>
-            `<a href="${p.path}" onclick="event.preventDefault();closeMovieModal();${p.path === '/' ? 'showHome()' : `history.replaceState(null,'','${p.path}');isAppReady=false;bootstrapApp()`}">${escapeHtml(p.name)}</a>`).join(' › ')} ›</nav>`;
+            `<a href="${p.path}" onclick="event.preventDefault();closeMovieModal();${p.path === homePath() ? 'showHome()' : `history.replaceState(null,'','${p.path}');isAppReady=false;bootstrapApp()`}">${escapeHtml(p.name)}</a>`).join(' › ')} ›</nav>`;
     } catch (e) { return ''; }
 }
 
@@ -5122,7 +5229,7 @@ function openPage(id, pushToHistory = true) {
 function closePage() {
     document.getElementById('page-modal').classList.remove('open');
     if (location.pathname.startsWith('/page/')) {
-        try { history.pushState(null, '', '/'); updatePageMeta('КіноБаза — Дивитись фільми онлайн безкоштовно', 'Безкоштовний онлайн-кінотеатр. Тисячі фільмів та серіалів у HD якості з українською озвучкою.', 'home'); } catch (e) {}
+        try { history.pushState(null, '', homePath()); updatePageMeta('КіноБаза — Дивитись фільми онлайн безкоштовно', 'Безкоштовний онлайн-кінотеатр. Тисячі фільмів та серіалів у HD якості з українською озвучкою.', 'home'); } catch (e) {}
     }
 }
 function closePopup() { document.getElementById('pop-ov').classList.remove('open'); }
@@ -5308,7 +5415,8 @@ if (typeof updateUserWatchingStatus === 'function') {
             else if (location.pathname !== prettyPath) history.replaceState({ id: id, type: type }, '', prettyPath);
         } catch (e) {}
         try {
-            updatePageMeta(`${title}${year ? ` (${year})` : ''} — дивитись онлайн | КіноБаза`,
+            const WATCH = { uk: 'дивитись онлайн', ru: 'смотреть онлайн', en: 'watch online', pl: 'oglądaj online', de: 'online ansehen', it: 'guarda online', es: 'ver online', fr: 'regarder en ligne' };
+            updatePageMeta(`${title}${year ? ` (${year})` : ''} — ${WATCH[siteLang] || WATCH.uk} | ${siteLang === 'uk' ? 'КіноБаза' : 'KinoBaza'}`,
                 String(desc || '').slice(0, 160), type,
                 { id: id, path: prettyPath, image: data.backdrop_path ? `${IMG}w780${data.backdrop_path}` : (data.poster_path ? `${IMG}w500${data.poster_path}` : '') });
         } catch (e) {}
@@ -6205,7 +6313,7 @@ function closeMovieModal(pushToHistory = true) {
         if (modal) modal.classList.remove('open');
         _stopPlayer(); // зупиняє таймери, iframe, Rendex і мультипошук
         currentModalId = null;
-        if (pushToHistory && window.location.pathname !== '/') history.pushState(null, '', '/');
+        if (pushToHistory && window.location.pathname !== homePath()) history.pushState(null, '', homePath());
         if (pushToHistory) { try { updatePageMeta('КіноБаза — Дивитись фільми онлайн безкоштовно', 'Безкоштовний онлайн-кінотеатр. Тисячі фільмів та серіалів у HD якості з українською озвучкою.', 'home'); } catch (e) {} }
     } catch(e) {}
 }
@@ -7455,6 +7563,7 @@ function bootstrapApp() {
         const qType = urlParams.get('type') || 'movie';
         const path = window.location.pathname;
         const parts = path.split('/').filter(Boolean);
+        if (parts[0] && LANG_INFO[parts[0]] && parts[0] !== 'uk') parts.shift(); // /en/movie/... → movie/...
 
         const qSearch = urlParams.get('q');
         if (qSearch && !qId) {
@@ -8853,7 +8962,7 @@ function generateCanonicalUrl(type, params) {
     const baseUrl = 'https://kinobaza.site';
 
     if (!type || type === 'home') {
-        return baseUrl + '/';
+        return baseUrl + homePath();
     }
 
     if (params && params.path) return baseUrl + params.path;

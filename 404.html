@@ -14,7 +14,7 @@
   // GitHub Pages віддає цю сторінку для адрес без файлу (наприклад /movie/123 поза sitemap).
   // Підвантажуємо сайт — він сам відкриє потрібний фільм за адресою.
   var p = location.pathname;
-  if (!/^\/(movie|tv|category)\//.test(p)) {
+  if (!/^\/([a-z]{2}\/)?(movie|tv|category|page)\//.test(p)) {
     document.getElementById('msg').innerHTML = 'Сторінку не знайдено. <a href="/">На головну</a>';
     return;
   }

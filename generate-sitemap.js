@@ -45,6 +45,18 @@ function esc(s) {
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// Запит до TMDB іншою мовою (для /en/, /pl/ ...)
+function fetchLang(endpoint, page, tmdbLang) {
+    return new Promise((resolve, reject) => {
+        const url = `https://api.themoviedb.org/3${endpoint}?api_key=${TMDB_KEY}&language=${tmdbLang}&sort_by=popularity.desc&page=${page}`;
+        https.get(url, (res) => {
+            let data = '';
+            res.on('data', chunk => data += chunk);
+            res.on('end', () => { try { resolve(JSON.parse(data)); } catch (e) { reject(e); } });
+        }).on('error', err => reject(err));
+    });
+}
+
 function fetchTMDB(endpoint, page, extra = '') {
     return new Promise((resolve, reject) => {
         const sort = /sort_by=/.test(extra) ? '' : '&sort_by=popularity.desc';
@@ -101,6 +113,7 @@ function stubHtml(item) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(url)}">
+${item.alternates ? require('./tools/lang-pages.js').altLinks(item.alternates) : ''}
 <meta property="og:type" content="${isCat ? 'website' : (isTv ? 'video.tv_show' : 'video.movie')}">
 <meta property="og:site_name" content="КіноБаза">
 <meta property="og:title" content="${esc(item.title + year)}">
@@ -230,7 +243,7 @@ function writePages(items, rootDir) {
     return seen.size;
 }
 
-function sitemapXml(items, extraPages = []) {
+function sitemapXml(items, extraPages = [], langItems = []) {
     const today = new Date().toISOString().split('T')[0];
     const urls = [
         { loc: `${SITE_URL}/`, priority: '1.0' },
@@ -241,8 +254,15 @@ function sitemapXml(items, extraPages = []) {
         { loc: `${SITE_URL}/category/classic`, priority: '0.7' },
         ...GENRES.map(g => ({ loc: `${SITE_URL}/category/${g.slug}`, priority: '0.8' })),
         ...items.map(it => ({ loc: SITE_URL + it.path, priority: '0.7', it })),
-        ...extraPages.filter(p => p.html).map(p => ({ loc: SITE_URL + p.path, priority: p.priority || '0.6' }))
+        ...extraPages.filter(p => p.html).map(p => ({ loc: SITE_URL + p.path, priority: p.priority || '0.6' })),
+        ...Object.keys(langItems.perLang || {}).map(l => ({ loc: `${SITE_URL}/${l}/`, priority: '0.8', alts: Object.fromEntries([['uk', '/'], ...Object.keys(langItems.perLang).map(x => [x, `/${x}/`])]) })),
+        ...langItems.map(it => ({ loc: SITE_URL + it.path, priority: '0.6', alts: it.alternates }))
     ];
+    urls.forEach(u => { if (u.it && u.it.alternates) u.alts = u.it.alternates; });
+    if (urls[0]) urls[0].alts = Object.fromEntries([['uk', '/'], ...Object.keys(langItems.perLang || {}).map(x => [x, `/${x}/`])]);
+    const altXml = (a) => !a || Object.keys(a).length < 2 ? '' : Object.entries(a).map(([l, p]) => `
+    <xhtml:link rel="alternate" hreflang="${l}" href="${esc(SITE_URL + p)}"/>`).join('') + (a.uk ? `
+    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(SITE_URL + a.uk)}"/>` : '');
     const seen = new Set();
     const video = (it) => !it || !it.trailer ? '' : `
     <video:video>
@@ -254,12 +274,12 @@ function sitemapXml(items, extraPages = []) {
       <video:family_friendly>yes</video:family_friendly>
     </video:video>`;
     return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls.filter(u => !seen.has(u.loc) && seen.add(u.loc)).map(u => `  <url>
     <loc>${esc(u.loc)}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>${u.priority}</priority>${video(u.it)}
+    <priority>${u.priority}</priority>${altXml(u.alts)}${video(u.it)}
   </url>`).join('\n')}
 </urlset>`;
 }
@@ -276,9 +296,14 @@ async function main() {
     console.log('📚 Сторінки «Схожі на…», роки, країни, сезони...');
     const { buildExtraPages, writeExtraPages } = require('./tools/extra-pages.js');
     const { pages } = await buildExtraPages(all, { fetchTMDB, mkItem, moviePath, slugify, GENRE_BY_ID });
+    console.log('🌍 Сторінки іншими мовами...');
+    const { buildLangPages, writeLangPages } = require('./tools/lang-pages.js');
+    const langItems = await buildLangPages(all, { fetchLang, mkItem, moviePath, slugify });
     const n = writePages(all, __dirname);
     writeExtraPages(pages, __dirname);
-    fs.writeFileSync(path.join(__dirname, 'sitemap.xml'), sitemapXml(all, pages));
+    const nl = writeLangPages(langItems, __dirname);
+    console.log(`   🌍 мовних сторінок: ${nl}`);
+    fs.writeFileSync(path.join(__dirname, 'sitemap.xml'), sitemapXml(all, pages, langItems));
     const cnt = (pre) => pages.filter(p => p.html && p.path.includes(pre)).length;
     console.log(`✅ ГОТОВО! Фільмів і серіалів: ${n}, жанрів: ${GENRES.length}, «Схожі на»: ${cnt('/similar/')}, роки: ${cnt('/year/')}, країни: ${cnt('/country/')}, сезони: ${cnt('/season/')}`);
 }
