@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '0 8 */2 * *' # Запускати кожні 2 дні о 8-й ранку
   workflow_dispatch: # Кнопка для ручного запуску
+    inputs:
+      theme:
+        description: 'Примусова тема (new-year або порожньо)'
+        required: false
+        default: ''
 
 jobs:
   run-ai:
@@ -22,6 +27,7 @@ jobs:
       - name: Запуск ШІ журналіста
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FORCE_THEME: ${{ github.event.inputs.theme }}
           TMDB_KEY: ${{ secrets.TMDB_KEY }}
         run: node generate-collections.js
         

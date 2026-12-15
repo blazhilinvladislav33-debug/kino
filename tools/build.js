@@ -80,6 +80,7 @@ function buildCollections(out) {
         const desc = String(c.description || '').replace(/\s+/g, ' ').slice(0, 160);
         const bd = (movies.find(m => m.backdrop) || {}).backdrop;
         const bigImage = bd ? `https://image.tmdb.org/t/p/w1280${bd}` : (movies[0] && movies[0].poster);
+        c.image = bigImage;
         const body = `<div class="crumbs"><a href="/">КіноБаза</a> › <a href="/collections/">Добірки</a> ›</div>
 <h1>${esc(c.fullTitle)}</h1>
 <div class="date">${esc(fmtDate(c.date))}</div>
@@ -101,6 +102,7 @@ ${bd ? `<img class="hero" src="${esc(bigImage)}" alt="${esc(c.fullTitle)}" width
     // Стара адреса collections.html → нова
     fs.writeFileSync(path.join(out, 'collections.html'), `<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><link rel="canonical" href="${SITE_URL}/collections/"><meta http-equiv="refresh" content="0; url=/collections/"><title>Добірки | КіноБаза</title></head><body><a href="/collections/">Добірки</a></body></html>`);
     urls.unshift(`${SITE_URL}/collections/`);
+    buildCollections.items = items;
     return urls;
 }
 
@@ -146,11 +148,150 @@ const { html, made } = splitHtml(src, assetsDir);
 fs.writeFileSync(path.join(OUT, 'index.html'), html);
 console.log(`✅ index.html ${Math.round(src.length / 1024)} КБ → ${Math.round(html.length / 1024)} КБ, винесено блоків: ${made}`);
 
+// ---- RSS-стрічка добірок
+function buildRss(out, items) {
+    const rssDate = (d) => new Date(d).toUTCString();
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+<channel>
+<title>КіноБаза — добірки фільмів</title>
+<link>${SITE_URL}/collections/</link>
+<atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml"/>
+<description>Тематичні добірки фільмів і серіалів від КіноБази</description>
+<language>uk</language>
+${items.length ? `<lastBuildDate>${rssDate(items[0].date)}</lastBuildDate>` : ''}
+${items.map(c => `<item>
+<title>${esc(c.fullTitle)}</title>
+<link>${SITE_URL}${c.path}</link>
+<guid isPermaLink="true">${SITE_URL}${c.path}</guid>
+<pubDate>${rssDate(c.date)}</pubDate>
+<description>${esc(String(c.description || '') + '\n\n' + (c.movies || []).map(m => `• ${m.title}${m.year ? ` (${m.year})` : ''}`).join('\n'))}</description>
+${c.image ? `<media:content url="${esc(c.image)}" medium="image"/><enclosure url="${esc(c.image)}" type="image/jpeg" length="0"/>` : ''}
+</item>`).join('\n')}
+</channel>
+</rss>
+`;
+    fs.writeFileSync(path.join(out, 'rss.xml'), xml);
+}
+
+// ---- Web Stories (AMP) з добірок — потрапляють у Google Discover і пошук
+const AMP_BOILER = `<style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-ms-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-ms-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-o-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style><noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;-ms-animation:none;animation:none}</style></noscript>`;
+function buildStories(out, items) {
+    const urls = [];
+    items.filter(c => (c.movies || []).length >= 4).slice(0, 30).forEach(c => {
+        const slug = c.path.split('/').filter(Boolean).pop();
+        const p = `/stories/${slug}/`;
+        const url = SITE_URL + p;
+        const poster = (m) => String(m.poster || '').replace('/w500/', '/w780/');
+        const cover = poster(c.movies[0]);
+        const pages = c.movies.slice(0, 8).map((m, i) => `
+<amp-story-page id="m${i + 1}">
+  <amp-story-grid-layer template="fill"><amp-img src="${esc(poster(m))}" width="780" height="1170" layout="responsive" alt="${esc(m.title)}"></amp-img></amp-story-grid-layer>
+  <amp-story-grid-layer template="vertical" class="shade"><div class="txt"><span class="num">${i + 1}</span><h2>${esc(m.title)}${m.year ? ` <small>(${esc(m.year)})</small>` : ''}</h2>${m.blurb ? `<p>${esc(String(m.blurb).slice(0, 160))}</p>` : ''}</div></amp-story-grid-layer>
+  <amp-story-page-outlink layout="nodisplay"><a href="${SITE_URL}${moviePath(m.type === 'tv' ? 'tv' : 'movie', m.id, m.title)}">Дивитися на КіноБазі</a></amp-story-page-outlink>
+</amp-story-page>`).join('');
+        const html = `<!doctype html>
+<html amp lang="uk">
+<head>
+<meta charset="utf-8">
+<title>${esc(c.fullTitle)}</title>
+<link rel="canonical" href="${url}">
+<meta name="viewport" content="width=device-width">
+<meta name="description" content="${esc(String(c.description || '').slice(0, 160))}">
+<meta name="robots" content="max-image-preview:large">
+<script async src="https://cdn.ampproject.org/v0.js"></script>
+<script async custom-element="amp-story" src="https://cdn.ampproject.org/v0/amp-story-1.0.js"></script>
+${AMP_BOILER}
+<style amp-custom>
+amp-story{font-family:system-ui,-apple-system,sans-serif;color:#fff}
+.shade{background:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.55) 40%,rgba(0,0,0,0) 70%);align-content:end;padding:28px 24px 40px}
+.txt h1{font-size:30px;line-height:1.2;margin:0 0 10px}.txt h2{font-size:26px;line-height:1.2;margin:6px 0 8px}.txt h2 small{font-weight:400;opacity:.8;font-size:18px}
+.txt p{font-size:16px;line-height:1.45;margin:0;opacity:.92}.num{display:inline-block;background:#e50914;border-radius:6px;padding:2px 10px;font-weight:800;font-size:18px}
+.brand{font-weight:800;font-size:20px;margin-bottom:12px}.brand span{color:#e50914}
+</style>
+</head>
+<body>
+<amp-story standalone title="${esc(c.fullTitle)}" publisher="КіноБаза" publisher-logo-src="${SITE_URL}/icons/icon-96x96.png" poster-portrait-src="${esc(cover)}">
+<amp-story-page id="cover">
+  <amp-story-grid-layer template="fill"><amp-img src="${esc(cover)}" width="780" height="1170" layout="responsive" alt="${esc(c.fullTitle)}"></amp-img></amp-story-grid-layer>
+  <amp-story-grid-layer template="vertical" class="shade"><div class="txt"><div class="brand">Кіно<span>База</span></div><h1>${esc(c.fullTitle)}</h1><p>${esc(String(c.description || '').slice(0, 180))}</p></div></amp-story-grid-layer>
+</amp-story-page>${pages}
+<amp-story-page id="end">
+  <amp-story-grid-layer template="fill"><amp-img src="${esc(poster(c.movies[1] || c.movies[0]))}" width="780" height="1170" layout="responsive" alt=""></amp-img></amp-story-grid-layer>
+  <amp-story-grid-layer template="vertical" class="shade"><div class="txt"><div class="brand">Кіно<span>База</span></div><h1>Уся добірка на сайті</h1><p>Описи, трейлери та ще більше фільмів.</p></div></amp-story-grid-layer>
+  <amp-story-page-outlink layout="nodisplay"><a href="${SITE_URL}${c.path}">Відкрити добірку</a></amp-story-page-outlink>
+</amp-story-page>
+</amp-story>
+</body>
+</html>
+`;
+        const d = path.join(out, p);
+        fs.mkdirSync(d, { recursive: true });
+        fs.writeFileSync(path.join(d, 'index.html'), html);
+        c.storyPath = p;
+        urls.push(url);
+    });
+    return urls;
+}
+
+// ---- llms.txt: опис сайту для ChatGPT, Perplexity, Gemini та інших ШІ-пошуковиків
+function buildLlms(out, items) {
+    const exists = (rel) => fs.existsSync(path.join(out, rel));
+    const dirs = (rel) => exists(rel) ? fs.readdirSync(path.join(out, rel)).filter(n => exists(path.join(rel, n, 'index.html'))) : [];
+    const years = dirs('year').sort().reverse();
+    const countries = dirs('country');
+    const genres = dirs('category');
+    const txt = `# КіноБаза
+
+> КіноБаза (kinobaza.site) — український онлайн-кінотеатр і довідник фільмів та серіалів українською мовою: описи, рейтинги, трейлери, добірки, сезони серіалів і рекомендації «що подивитися».
+
+Інтерфейс і описи — українською. Дані про фільми — з The Movie Database (TMDB). Кожен фільм має сторінку за адресою /movie/<id>-<назва>, серіал — /tv/<id>-<назва>.
+
+## Розділи
+- [Головна](${SITE_URL}/): новинки, популярне, продовжити перегляд
+- [Каталог фільмів](${SITE_URL}/category/movie): фільтри за жанром, роком, країною, рейтингом
+- [Каталог серіалів](${SITE_URL}/category/tv)
+- [Найкращі фільми](${SITE_URL}/category/top)
+- [Новорічні та різдвяні фільми](${SITE_URL}/new-year/)
+- [Добірки від редакції](${SITE_URL}/collections/): тематичні добірки з описами
+
+## Жанри
+${genres.map(g => `- [${g}](${SITE_URL}/category/${g})`).join('\n')}
+
+## Найкращі фільми за роками
+${years.map(y => `- [Найкращі фільми ${y} року](${SITE_URL}/year/${y}/)`).join('\n')}
+
+## Кіно за країнами
+${countries.map(c => `- [${c}](${SITE_URL}/country/${c}/)`).join('\n')}
+
+## Добірки
+${items.slice(0, 30).map(c => `- [${c.fullTitle}](${SITE_URL}${c.path})`).join('\n')}
+
+## Схожі фільми
+Сторінки «Фільми, схожі на…» мають адреси ${SITE_URL}/similar/<id>-<назва>/ (наприклад ${SITE_URL}/similar/157336-interstellar/).
+
+## Сезони серіалів
+Списки серій з описами: ${SITE_URL}/tv/<id>-<назва>/season/<номер>/ (наприклад ${SITE_URL}/tv/1399-hra-prestoliv/season/1/).
+
+## Інформація
+- [Про нас](${SITE_URL}/page/about)
+- [Контакти](${SITE_URL}/page/contacts)
+- [Політика конфіденційності](${SITE_URL}/page/privacy)
+- [Sitemap](${SITE_URL}/sitemap.xml)
+- [RSS добірок](${SITE_URL}/rss.xml)
+`;
+    fs.writeFileSync(path.join(out, 'llms.txt'), txt);
+}
+
 (async () => {
     const colUrls = buildCollections(OUT);
+    const items = buildCollections.items || [];
+    const storyUrls = buildStories(OUT, items);
+    buildRss(OUT, items);
     const pageUrls = await buildInfoPages(OUT);
-    appendToSitemap(OUT, [...colUrls, ...pageUrls]);
-    console.log(`✅ Добірок: ${Math.max(colUrls.length - 1, 0)}, інфо-сторінок: ${pageUrls.length}`);
+    buildLlms(OUT, items);
+    appendToSitemap(OUT, [...colUrls, ...storyUrls, ...pageUrls]);
+    console.log(`✅ Добірок: ${Math.max(colUrls.length - 1, 0)}, Web Stories: ${storyUrls.length}, інфо-сторінок: ${pageUrls.length}, RSS і llms.txt`);
 })();
 
 

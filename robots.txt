@@ -1,3 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /generator.html
+Disallow: /*?q=
+
 Sitemap: https://kinobaza.site/sitemap.xml

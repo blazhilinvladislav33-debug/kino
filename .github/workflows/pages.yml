@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      indexnow_full:
+        description: 'Надіслати в IndexNow усі адреси з sitemap (1 — так)'
+        required: false
+        default: ''
   # Коміти від ботів (sitemap, добірки) самі публікацію не запускають — тому чекаємо їх завершення
   workflow_run:
     workflows: ["Автоматичне оновлення Sitemap", "ШІ-Автопілот Добірок"]
@@ -28,6 +33,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 2
       - uses: actions/configure-pages@v5
       - name: Збірка сайту (винесення JS/CSS у кешовані файли)
         run: node tools/build.js
@@ -43,3 +49,9 @@ jobs:
       - id: deployment
         if: steps.deploy1.outcome == 'failure'
         uses: actions/deploy-pages@v4
+      - name: IndexNow (Bing та інші пошуковики)
+        if: success()
+        continue-on-error: true
+        env:
+          INDEXNOW_FULL: ${{ github.event.inputs.indexnow_full }}
+        run: node tools/indexnow.js

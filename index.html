@@ -48,11 +48,17 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="КіноБаза">
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="96x96" href="/icons/icon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+  <link rel="alternate" type="application/rss+xml" title="КіноБаза — добірки" href="/rss.xml">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512x512.png">
 
   <!-- ===== Structured Data (JSON-LD) ===== -->
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Organization","name":"КіноБаза","url":"https://kinobaza.site/","logo":"https://kinobaza.site/icons/icon-512x512.png"}
+  </script>
   <script type="application/ld+json" id="main-schema">
   {
     "@context": "https://schema.org",
@@ -3726,6 +3732,8 @@
       <a href="/category/tv" onclick="event.preventDefault();showCatalog({type:'tv'})">Серіали</a>
       <a href="/category/classic" onclick="event.preventDefault();showCatalog({type:'movie',yearTo:'2000',sort:'vote_average.desc'})">Класика</a>
       <a href="/category/top" onclick="event.preventDefault();showCatalog({type:'movie',sort:'vote_average.desc',rating:'7.5'})">Топ рейтинг</a>
+      <a href="/new-year/">🎄 Новорічні фільми</a>
+      <a href="/collections/">Добірки</a>
     </div>
     <div class="ft-col">
       <h4 data-i18n="ft_serv">Сервіс</h4>
@@ -7448,7 +7456,11 @@ function bootstrapApp() {
         const path = window.location.pathname;
         const parts = path.split('/').filter(Boolean);
 
-        if (qId) {
+        const qSearch = urlParams.get('q');
+        if (qSearch && !qId) {
+            const si = document.getElementById('si'); if (si) si.value = qSearch;
+            doSearch('all');
+        } else if (qId) {
             openMovie(qId, qType, false, false);
         } else if ((parts[0] === 'movie' || parts[0] === 'tv') && parts[1]) {
             const id = parts[1].split('-')[0];

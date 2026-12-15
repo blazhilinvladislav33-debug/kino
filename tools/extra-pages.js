@@ -181,13 +181,43 @@ ${show.similarPath ? `<p><a href="${show.similarPath}">Серіали, схож�
         }
     }), 6);
 
+    // ---------- 🎄 Новорічні та різдвяні фільми (постійна сезонна сторінка /new-year/)
+    try {
+        const kwIds = [];
+        for (const q of ['christmas', 'new year\'s eve', 'santa claus']) {
+            const d = await ctx.fetchTMDB('/search/keyword', 0, `&query=${encodeURIComponent(q)}`);
+            const k = (d.results || []).find(x => x.name && x.name.toLowerCase() === q.replace(/\\/g, ''));
+            if (k) kwIds.push(k.id);
+        }
+        if (kwIds.length) {
+            const list = [];
+            for (const page of [1, 2, 3]) {
+                const d = await ctx.fetchTMDB('/discover/movie', page, `&with_keywords=${kwIds.join('|')}&sort_by=vote_count.desc`);
+                (d.results || []).forEach(m => { if (m.poster_path && m.overview) { const it = use(m, 'movie'); if (it) list.push(it); } });
+            }
+            const top = list.slice(0, 40);
+            if (top.length >= 10) {
+                const title = 'Новорічні та різдвяні фільми';
+                const desc = `${top.length} найкращих новорічних і різдвяних фільмів для святкового настрою: ${top.slice(0, 4).map(t => t.title).join(', ')} та інші. Дивіться онлайн українською.`;
+                const families = top.filter(t => (t.genres || []).some(g => g === 10751 || g === 16));
+                const body = `${crumbs([{ name: 'КіноБаза', path: '/' }, { name: 'Добірки', path: '/collections/' }])}
+<h1>🎄 ${esc(title)}</h1>
+<p class="lead">Найулюбленіші фільми для новорічних і різдвяних вечорів — від сімейної класики до романтичних комедій. Список складено за оцінками глядачів і оновлюється щороку.</p>
+${families.length ? `<h2>Для всієї родини</h2><div class="cards">${families.slice(0, 12).map(t => `<a href="${esc(t.path)}"><img src="${IMG}w342${esc(t.poster)}" alt="${esc(t.title)}" loading="lazy"><b>${esc(t.title)}</b><small>${esc(t.year || '')}</small></a>`).join('')}</div>` : ''}
+<h2>Усі новорічні фільми</h2>
+${rowsHtml(top)}`;
+                pages.push({ path: '/new-year/', priority: '0.8', html: shell({ title: `${title} — топ-${top.length} для святкового настрою | КіноБаза`, desc, url: SITE_URL + '/new-year/', image: top[0].backdrop ? `${IMG}w1280${top[0].backdrop}` : '', body, ld: itemListLd(title, SITE_URL + '/new-year/', top) }) });
+            }
+        }
+    } catch (e) { console.warn('new-year:', e.message); }
+
     // Посилання з фільмів на сторінки років
     [...byKey.values()].forEach(it => { if (it.type === 'movie' && yearPaths[it.year]) it.yearPath = yearPaths[it.year]; });
     return { pages };
 }
 
 function writeExtraPages(pages, rootDir) {
-    ['similar', 'year', 'country'].forEach(d => fs.rmSync(path.join(rootDir, d), { recursive: true, force: true }));
+    ['similar', 'year', 'country', 'new-year'].forEach(d => fs.rmSync(path.join(rootDir, d), { recursive: true, force: true }));
     pages.forEach(p => {
         if (!p.html) return;
         const dir = path.join(rootDir, p.path);

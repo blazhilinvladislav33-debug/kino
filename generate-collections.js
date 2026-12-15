@@ -30,6 +30,8 @@ const THEMES = [
     { title: 'Документальні фільми, що змінюють погляд', ep: '/discover/movie', q: 'with_genres=99&sort_by=vote_average.desc&vote_count.gte=200' },
     { title: 'Найкращі серіали-детективи', ep: '/discover/tv', q: 'with_genres=9648&sort_by=vote_average.desc&vote_count.gte=500', type: 'tv' }
 ];
+// Сезонна тема: з 10 грудня до 10 січня кожна третя добірка — новорічна
+const NEW_YEAR_THEME = { id: 'new-year', title: 'Новорічні та різдвяні фільми для святкового настрою', ep: '/discover/movie', kw: ['christmas', "new year's eve"], q: 'sort_by=vote_count.desc' };
 
 async function tmdb(ep, q, page = 1) {
     const r = await fetch(`https://api.themoviedb.org/3${ep}?api_key=${TMDB_KEY}&language=uk-UA&page=${page}${q ? '&' + q : ''}`);
@@ -77,7 +79,19 @@ async function run() {
     try { collections = JSON.parse(fs.readFileSync('collections.json', 'utf8')); } catch (e) {}
 
     const dayIndex = Math.floor(Date.now() / 86400000);
-    const theme = THEMES[dayIndex % THEMES.length];
+    const now = new Date(), md = (now.getMonth() + 1) * 100 + now.getDate();
+    const festive = md >= 1210 || md <= 110;
+    let theme = THEMES[dayIndex % THEMES.length];
+    if (process.env.FORCE_THEME === 'new-year' || (festive && dayIndex % 3 === 0)) theme = NEW_YEAR_THEME;
+    if (theme.kw) {
+        const ids = [];
+        for (const k of theme.kw) {
+            const r = await fetch(`https://api.themoviedb.org/3/search/keyword?api_key=${TMDB_KEY}&query=${encodeURIComponent(k)}`).then(x => x.json()).catch(() => ({}));
+            const hit = (r.results || []).find(x => x.name && x.name.toLowerCase() === k);
+            if (hit) ids.push(hit.id);
+        }
+        if (ids.length) theme = { ...theme, q: `${theme.q}&with_keywords=${ids.join('|')}` };
+    }
     const type = theme.type || 'movie';
     console.log(`🎬 Тема: ${theme.title}`);
 
