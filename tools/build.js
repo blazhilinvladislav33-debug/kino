@@ -86,7 +86,14 @@ function buildCollections(out) {
 <div class="date">${esc(fmtDate(c.date))}</div>
 ${bd ? `<img class="hero" src="${esc(bigImage)}" alt="${esc(c.fullTitle)}" width="1280" height="720">` : ''}
 <div class="lead">${esc(c.description || '')}</div>
-<div class="movies">${movies.map(m => `<a href="${esc(m.href)}">${m.poster ? `<img src="${esc(String(m.poster).replace('/w500/', '/w342/'))}" alt="${esc(m.title)}" loading="lazy">` : ''}<b>${esc(m.title)}</b>${m.blurb ? `<span style="font-size:13px;color:#aaa">${esc(m.blurb)}</span>` : ''}</a>`).join('')}</div>`;
+${movies.some(m => m.director || m.genres || m.rating) ? `<ul class="rows">${movies.map((m, i) => `<li>
+${m.poster ? `<a href="${esc(m.href)}"><img src="${esc(String(m.poster).replace('/w500/', '/w342/'))}" alt="${esc(m.title)}" loading="lazy"></a>` : ''}
+<div><h3>${i + 1}. <a href="${esc(m.href)}">${esc(m.title)}</a>${m.year ? ` <span class="meta">(${esc(m.year)})</span>` : ''}</h3>
+<div class="meta">${[m.rating ? `★ ${m.rating}` : '', m.runtime ? `${m.runtime} хв` : '', m.seasons ? `${m.seasons} сез.` : '', (m.genres || []).join(', ')].filter(Boolean).map(esc).join(' · ')}</div>
+${m.tagline ? `<p><i>«${esc(m.tagline)}»</i></p>` : ''}
+${m.blurb ? `<p>${esc(m.blurb)}</p>` : ''}
+${m.director || (m.cast || []).length ? `<p class="meta">${m.director ? `${m.type === 'tv' ? 'Автори' : 'Режисер'}: ${esc(m.director)}` : ''}${m.director && (m.cast || []).length ? ' · ' : ''}${(m.cast || []).length ? `У ролях: ${esc(m.cast.join(', '))}` : ''}</p>` : ''}
+<a class="btn" href="${esc(m.href)}" style="padding:7px 14px;font-size:14px">▶ Дивитися</a></div></li>`).join('')}</ul>` : `<div class="movies">${movies.map(m => `<a href="${esc(m.href)}">${m.poster ? `<img src="${esc(String(m.poster).replace('/w500/', '/w342/'))}" alt="${esc(m.title)}" loading="lazy">` : ''}<b>${esc(m.title)}</b>${m.blurb ? `<span style="font-size:13px;color:#aaa">${esc(m.blurb)}</span>` : ''}</a>`).join('')}</div>`}`;
         const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: c.fullTitle, description: desc, datePublished: c.date, dateModified: c.date, url,
             image: [bigImage], publisher: { '@type': 'Organization', name: 'КіноБаза', logo: { '@type': 'ImageObject', url: 'https://kinobaza.site/icons/icon-512x512.png' } }, author: { '@type': 'Organization', name: 'КіноБаза' },
             mainEntity: { '@type': 'ItemList', itemListElement: movies.map((m, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE_URL + m.href, name: m.title })) } };

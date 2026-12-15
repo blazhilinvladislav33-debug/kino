@@ -74,6 +74,92 @@ ${list}
     }
 }
 
+
+// ===== Шаблонний текст без ШІ: різні вступи для кожної теми + факти про фільми з TMDB =====
+const INTROS = {
+    'Найкращі фантастичні фільми, які варто подивитися': [
+        'Космос, подорожі в часі, штучний інтелект і світи, яких не існує, — фантастика вміє поставити питання, над якими думаєш ще довго після фіналу.',
+        'Добра фантастика — це не лише спецефекти, а ідеї. Ми відібрали стрічки, які глядачі цінують саме за сміливу уяву та сюжет.'
+    ],
+    'Комедії для гарного настрою': [
+        'Коли хочеться просто відпочити й посміятися — ось комедії, які піднімають настрій із перших хвилин.',
+        'Легкий вечір, попкорн і добрий гумор: ця добірка для тих, кому потрібна порція позитиву.'
+    ],
+    'Трилери, від яких неможливо відірватися': [
+        'Напруга, несподівані повороти й фінали, яких не чекаєш, — у цих трилерах кожна сцена тримає в тонусі.',
+        'Якщо любите, коли серце калатає до останніх титрів, — ця добірка трилерів саме для вас.'
+    ],
+    'Фільми для сімейного вечора': [
+        'Фільми, які однаково цікаво дивитися і дітям, і дорослим: добрі історії, гумор і пригоди для всієї родини.',
+        'Плануєте сімейний вечір? Ось стрічки, під які не засумує ніхто — від наймолодших до бабусь і дідусів.'
+    ],
+    'Жахи для сміливих': [
+        'Вимикайте світло — у цій добірці фільми жахів, від яких мурашки біжать шкірою навіть у бувалих глядачів.',
+        'Для тих, хто любить лякатися: атмосферні жахи, після яких захочеться залишити світло увімкненим.'
+    ],
+    'Українське кіно, яке варто побачити': [
+        'Українське кіно сміливо розповідає власні історії. Ось стрічки, які варто побачити кожному.',
+        'Сучасне українське кіно — це різні жанри й сильні історії. Зібрали фільми, які глядачі оцінили найкраще.'
+    ],
+    'Класика кіно, яку варто знати': [
+        'Фільми, які пережили своє покоління й досі надихають режисерів. Класика, яку варто знати кожному кіноману.',
+        'Ці стрічки давно стали легендами — і досі дивляться на одному диханні.'
+    ]
+};
+const GENERIC_INTROS = [
+    'Ми відібрали стрічки з найвищими оцінками глядачів — кожна з них варта вашого вечора.',
+    'Не знаєте, що подивитися? Ось перевірені глядачами фільми — з коротким описом кожного, щоб легше було обрати.',
+    'Добірка для тих, хто цінує якісне кіно: високі рейтинги, цікаві історії й акторські роботи, про які говорять.'
+];
+const MONTHS_GEN = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+const MONTHS_NOM = ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
+
+function plural(n, one, few, many) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+}
+
+function templateText(theme, movies, dayIndex) {
+    const n = movies.length;
+    const isTv = movies[0] && movies[0].type === 'tv';
+    const word = isTv ? plural(n, 'серіал', 'серіали', 'серіалів') : plural(n, 'фільм', 'фільми', 'фільмів');
+    const now = new Date();
+    const titles = [
+        `${theme.title}: ${n} ${word}`,
+        `Топ-${n}: ${theme.title.charAt(0).toLowerCase() + theme.title.slice(1)}`,
+        `${theme.title} — добірка на ${MONTHS_NOM[now.getMonth()]} ${now.getFullYear()}`
+    ];
+    const title = titles[dayIndex % titles.length];
+
+    const intros = INTROS[theme.title] || (theme.id === 'new-year'
+        ? ['Святкова атмосфера, затишні вечори з рідними та віра в маленькі дива — ці фільми створюють новорічний настрій краще за гірлянди.',
+           'Що подивитися на Новий рік і Різдво? Зібрали теплі й добрі історії, які хочеться переглядати щороку.']
+        : GENERIC_INTROS);
+    const intro = intros[dayIndex % intros.length];
+
+    const years = movies.map(m => Number(m.year)).filter(Boolean);
+    const rated = movies.filter(m => m.rating);
+    const avg = rated.length ? (rated.reduce((s, m) => s + m.rating, 0) / rated.length).toFixed(1) : '';
+    const best = [...rated].sort((a, b) => b.rating - a.rating)[0];
+    const genres = {};
+    movies.forEach(m => (m.genres || []).forEach(g => { genres[g] = (genres[g] || 0) + 1; }));
+    const topGenres = Object.entries(genres).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([g]) => g.toLowerCase());
+    const directors = movies.filter(m => m.director).slice(0, 3).map(m => `${m.director} («${m.title}»)`);
+
+    const facts = [];
+    if (years.length) facts.push(Math.min(...years) === Math.max(...years)
+        ? `Усі ${word} у добірці — ${years[0]} року.`
+        : `У добірці ${n} ${word} з ${Math.min(...years)} по ${Math.max(...years)} рік${avg ? ` із середньою оцінкою глядачів ${avg} з 10` : ''}.`);
+    if (best) facts.push(`Найвище оцінений — «${best.title}» (${best.rating}).`);
+    if (topGenres.length) facts.push(`Переважають жанри: ${topGenres.join(', ')}.`);
+    if (directors.length >= 2) facts.push(`Серед авторів — ${directors.join(', ')}.`);
+
+    const description = `${intro}\n\n${facts.join(' ')} Нижче — короткий опис кожного${isTv ? ' серіалу' : ' фільму'}, а дивитися можна прямо на КіноБазі. Добірку оновлено ${now.getDate()} ${MONTHS_GEN[now.getMonth()]} ${now.getFullYear()} року.`;
+    return { title, description };
+}
+
 async function run() {
     let collections = [];
     try { collections = JSON.parse(fs.readFileSync('collections.json', 'utf8')); } catch (e) {}
@@ -105,18 +191,36 @@ async function run() {
     if (pool.length < 5) throw new Error('Замало фільмів для добірки');
     // Беремо 6 з перших 20, щоб добірки однієї теми відрізнялись
     pool = pool.slice(0, 20).sort(() => Math.random() - 0.5).slice(0, 6);
-    const movies = pool.map(m => ({
-        id: m.id, type, title: m.title || m.name,
-        year: (m.release_date || m.first_air_date || '').slice(0, 4),
-        overview: m.overview,
-        poster: `https://image.tmdb.org/t/p/w500${m.poster_path}`,
-        backdrop: m.backdrop_path || ''
-    }));
+    // Деталі кожного фільму з TMDB: режисер, актори, тривалість, жанри, слоган
+    const movies = [];
+    for (const m of pool) {
+        let d = {};
+        try { d = await tmdb(`/${type}/${m.id}`, 'append_to_response=credits'); } catch (e) {}
+        const crew = (d.credits && d.credits.crew) || [];
+        const director = type === 'tv'
+            ? ((d.created_by || []).map(c => c.name).slice(0, 2).join(', '))
+            : ((crew.find(c => c.job === 'Director') || {}).name || '');
+        movies.push({
+            id: m.id, type, title: m.title || m.name,
+            year: (m.release_date || m.first_air_date || '').slice(0, 4),
+            overview: d.overview || m.overview,
+            tagline: d.tagline || '',
+            rating: m.vote_average ? Number(m.vote_average.toFixed(1)) : 0,
+            votes: m.vote_count || 0,
+            runtime: type === 'tv' ? ((d.episode_run_time || [])[0] || 0) : (d.runtime || 0),
+            seasons: type === 'tv' ? (d.number_of_seasons || 0) : 0,
+            genres: (d.genres || []).map(g => g.name).slice(0, 3),
+            director,
+            cast: ((d.credits && d.credits.cast) || []).slice(0, 3).map(c => c.name),
+            poster: `https://image.tmdb.org/t/p/w500${m.poster_path}`,
+            backdrop: m.backdrop_path || ''
+        });
+    }
 
     const ai = await askGemini(theme, movies);
-    const title = ai ? String(ai.title).slice(0, 120) : theme.title;
-    const description = ai ? String(ai.description)
-        : `${theme.title}: ${movies.length} стрічок, які глядачі оцінили найвище. Короткий опис кожної — нижче, а дивитися можна прямо на КіноБазі.`;
+    const tpl = ai ? null : templateText(theme, movies, dayIndex);
+    const title = ai ? String(ai.title).slice(0, 120) : tpl.title;
+    const description = ai ? String(ai.description) : tpl.description;
 
     const newCollection = {
         id: Date.now(),
@@ -124,7 +228,8 @@ async function run() {
         title, description, theme: theme.title, ai: !!ai,
         movies: movies.map((m, i) => ({
             id: m.id, type: m.type, title: m.title, year: m.year, poster: m.poster, backdrop: m.backdrop,
-            blurb: (ai && Array.isArray(ai.blurbs) && ai.blurbs[i]) ? String(ai.blurbs[i]) : shortText(m.overview)
+            rating: m.rating, runtime: m.runtime, seasons: m.seasons, genres: m.genres, director: m.director, cast: m.cast, tagline: m.tagline,
+            blurb: (ai && Array.isArray(ai.blurbs) && ai.blurbs[i]) ? String(ai.blurbs[i]) : shortText(m.overview, 320)
         }))
     };
 
