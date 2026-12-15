@@ -7122,6 +7122,11 @@ function bootstrapApp() {
             else if (c === 'animation') showCatalog({ type: 'movie', genre: '16' }, true);
             else if (c === 'top') showCatalog({ type: 'movie', sort: 'vote_average.desc' }, true);
             else showCatalog({ type: 'movie' }, true);
+            const names = { movie: 'Каталог фільмів', tv: 'Каталог серіалів', animation: 'Мультфільми', top: 'Найкращі фільми' };
+            const nm = GENRE_SLUGS[c] ? `${GENRE_SLUGS[c].name} — фільми` : (names[c] || 'Каталог фільмів');
+            setTimeout(() => {
+                try { updatePageMeta(`${nm} — дивитись онлайн | КіноБаза`, `${nm} онлайн українською на КіноБазі: фільтри за жанром, роком і рейтингом.`, 'category', { path: `/category/${c}` }); } catch (e) {}
+            }, 0);
         }
     } catch (e) { console.warn('bootstrapApp:', e); }
 }
