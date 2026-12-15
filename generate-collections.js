@@ -31,7 +31,7 @@ const THEMES = [
     { title: 'Найкращі серіали-детективи', ep: '/discover/tv', q: 'with_genres=9648&sort_by=vote_average.desc&vote_count.gte=500', type: 'tv' }
 ];
 // Сезонна тема: з 10 грудня до 10 січня кожна третя добірка — новорічна
-const NEW_YEAR_THEME = { id: 'new-year', title: 'Новорічні та різдвяні фільми для святкового настрою', ep: '/discover/movie', kw: ['christmas', "new year's eve"], q: 'sort_by=vote_count.desc' };
+const NEW_YEAR_THEME = { id: 'new-year', title: 'Новорічні та різдвяні фільми для святкового настрою', ep: '/discover/movie', kw: ['christmas', "new year's eve"], q: 'sort_by=vote_count.desc&with_genres=10751|35|10749|16|14' };
 
 async function tmdb(ep, q, page = 1) {
     const r = await fetch(`https://api.themoviedb.org/3${ep}?api_key=${TMDB_KEY}&language=uk-UA&page=${page}${q ? '&' + q : ''}`);

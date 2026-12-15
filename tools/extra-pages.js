@@ -192,7 +192,7 @@ ${show.similarPath ? `<p><a href="${show.similarPath}">Серіали, схож�
         if (kwIds.length) {
             const list = [];
             for (const page of [1, 2, 3]) {
-                const d = await ctx.fetchTMDB('/discover/movie', page, `&with_keywords=${kwIds.join('|')}&sort_by=vote_count.desc`);
+                const d = await ctx.fetchTMDB('/discover/movie', page, `&with_keywords=${kwIds.join('|')}&with_genres=10751|35|10749|16|14&sort_by=vote_count.desc`);
                 (d.results || []).forEach(m => { if (m.poster_path && m.overview) { const it = use(m, 'movie'); if (it) list.push(it); } });
             }
             const top = list.slice(0, 40);
