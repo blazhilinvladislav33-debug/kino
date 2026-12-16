@@ -3010,11 +3010,16 @@
     }
 
     .mob-nav-icon {
-      font-size: 17px;
       width: 22px;
-      text-align: center;
+      height: 22px;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
     }
+    .mob-nav-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .mob-nav-link:hover .mob-nav-icon, .mob-nav-link:active .mob-nav-icon { color: var(--accent); }
 
     .mob-bnav {
       display: none;
@@ -3663,7 +3668,7 @@
     <!-- COLLECTIONS -->
     <div id="home-collections" style="display:none">
       <div class="sec-hdr">
-        <div class="sec-title" data-i18n="h_collections">🍿 Добірки</div>
+        <div class="sec-title" data-i18n="h_collections">Добірки</div>
         <a href="/collections/" class="sec-more" data-i18n="all">Всі →</a>
       </div>
       <div class="hc-row" id="hc-row"></div>
@@ -3758,7 +3763,7 @@
       <a href="/category/tv" onclick="event.preventDefault();showCatalog({type:'tv'})">Серіали</a>
       <a href="/category/classic" onclick="event.preventDefault();showCatalog({type:'movie',yearTo:'2000',sort:'vote_average.desc'})">Класика</a>
       <a href="/category/top" onclick="event.preventDefault();showCatalog({type:'movie',sort:'vote_average.desc',rating:'7.5'})">Топ рейтинг</a>
-      <a href="/new-year/">🎄 Новорічні фільми</a>
+      <a href="/new-year/">Новорічні фільми</a>
       <a href="/collections/">Добірки</a>
     </div>
     <div class="ft-col">
@@ -3856,17 +3861,17 @@
     <button class="mob-drawer-close" onclick="closeMobileMenu()">✕</button>
   </div>
   <div class="mob-drawer-section">
-    <button class="mob-nav-link" onclick="showHome();closeMobileMenu();updateBnav('home')"><span class="mob-nav-icon">🏠</span><span data-i18n="nav_home">Головна</span></button>
-    <button class="mob-nav-link" onclick="showCatalog({type:'movie'});closeMobileMenu()"><span class="mob-nav-icon">🎬</span><span data-i18n="nav_movies">Фільми</span></button>
-    <button class="mob-nav-link" onclick="showCatalog({type:'tv'});closeMobileMenu()"><span class="mob-nav-icon">📺</span><span data-i18n="nav_tv">Серіали</span></button>
-    <button class="mob-nav-link" onclick="showCatalog({type:'movie',genre:'16'});closeMobileMenu()"><span class="mob-nav-icon">🎨</span><span data-i18n="nav_cartoons">Мультфільми</span></button>
-    <button class="mob-nav-link" onclick="showCatalog({type:'movie',genre:'99'});closeMobileMenu()"><span class="mob-nav-icon">📰</span><span data-i18n="nav_docs">Документальні</span></button>
-    <button class="mob-nav-link" onclick="showCatalog({type:'movie',sort:'vote_average.desc',rating:'7.5'});closeMobileMenu()"><span class="mob-nav-icon">⭐</span><span data-i18n="nav_top">Топ рейтинг</span></button>
-    <button class="mob-nav-link" onclick="showCatalog({type:'movie',yearTo:'2000',sort:'vote_average.desc'});closeMobileMenu()"><span class="mob-nav-icon">🎞</span><span>Класика</span></button>
-    <button class="mob-nav-link" onclick="location.href='/collections/'"><span class="mob-nav-icon">🍿</span><span data-i18n="nav_collections">Добірки</span></button>
-    <button class="mob-nav-link" onclick="location.href='/new-year/'"><span class="mob-nav-icon">🎄</span><span>Новорічні фільми</span></button>
-    <button class="mob-nav-link" id="admin-mob-stats" style="display:none;" onclick="openStatistics();closeMobileMenu()"><span class="mob-nav-icon">Стат</span><span>Статистика</span></button>
-    <button class="mob-nav-link" onclick="openNotificationSettings();closeMobileMenu()"><span class="mob-nav-icon">Уведом</span><span>Параметры</span></button>
+    <button class="mob-nav-link" onclick="showHome();closeMobileMenu();updateBnav('home')"><span class="mob-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg></span><span data-i18n="nav_home">Головна</span></button>
+    <button class="mob-nav-link" onclick="showCatalog({type:'movie'});closeMobileMenu()"><span class="mob-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><span data-i18n="nav_movies">Фільми</span></button>
+    <button class="mob-nav-link" onclick="showCatalog({type:'tv'});closeMobileMenu()"><span class="mob-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="m8 2 4 4 4-4M8 21h8"/></svg></span><span data-i18n="nav_tv">Серіали</span></button>
+    <button class="mob-nav-link" onclick="showCatalog({type:'movie',genre:'16'});closeMobileMenu()"><span class="mob-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></span><span data-i18n="nav_cartoons">Мультфільми</span></button>
+    <button class="mob-nav-link" onclick="showCatalog({type:'movie',genre:'99'});closeMobileMenu()"><span class="mob-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span data-i18n="nav_docs">Документальні</span></button>
+    <button class="mob-nav-link" onclick="showCatalog({type:'movie',sort:'vote_average.desc',rating:'7.5'});closeMobileMenu()"><span class="mob-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><span data-i18n="nav_top">Топ рейтинг</span></button>
+    <button class="mob-nav-link" onclick="showCatalog({type:'movie',yearTo:'2000',sort:'vote_average.desc'});closeMobileMenu()"><span class="mob-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>Класика</span></button>
+    <button class="mob-nav-link" onclick="location.href='/collections/'"><span class="mob-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="15" width="7" height="5" rx="1.5"/><rect x="14" y="15" width="7" height="5" rx="1.5"/></svg></span><span data-i18n="nav_collections">Добірки</span></button>
+    <button class="mob-nav-link" onclick="location.href='/new-year/'"><span class="mob-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 7 10h3l-4 6h4l-3 4h10l-3-4h4l-4-6h3z"/><path d="M12 20v2"/></svg></span><span>Новорічні фільми</span></button>
+    <button class="mob-nav-link" id="admin-mob-stats" style="display:none;" onclick="openStatistics();closeMobileMenu()"><span class="mob-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span>Статистика</span></button>
+    <button class="mob-nav-link" onclick="openNotificationSettings();closeMobileMenu()"><span class="mob-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span>Сповіщення</span></button>
   </div>
   <div class="mob-drawer-section" id="mob-auth-section"></div>
 </div>
@@ -4095,7 +4100,7 @@ function showToast(msg) {
 // =====================================================================
 const TRANSLATIONS = {
   uk: {
-    nav_collections: "Добірки", h_collections: "🍿 Добірки",
+    nav_collections: "Добірки", h_collections: "Добірки",
     nav_home: "Головна", nav_movies: "Фільми", nav_tv: "Серіали", nav_cartoons: "Мультфільми",
     nav_docs: "Документальні", nav_top: "Топ рейтинг", nav_classic: "Класика",
     search_ph: "Пошук фільмів...", app: "Додаток", login: "Увійти", register: "Реєстрація",
@@ -4114,7 +4119,7 @@ const TRANSLATIONS = {
     lbl_pass: "Пароль", forgot_pass: "Забули пароль?", or: "або", log_google: "Увійти через Google", no_acc: "Немає акаунту?", lbl_name: "Ім'я", ph_name: "Ваше ім'я", reg_google: "Зареєструватись через Google", has_acc: "Вже є акаунт?"
   },
   ru: {
-    nav_collections: "Подборки", h_collections: "🍿 Подборки",
+    nav_collections: "Подборки", h_collections: "Подборки",
     nav_home: "Главная", nav_movies: "Фильмы", nav_tv: "Сериалы", nav_cartoons: "Мультфильмы",
     nav_docs: "Документальные", nav_top: "Топ рейтинг", nav_classic: "Классика",
     search_ph: "Поиск фильмов...", app: "Приложение", login: "Войти", register: "Регистрация",
@@ -4133,7 +4138,7 @@ const TRANSLATIONS = {
     lbl_pass: "Пароль", forgot_pass: "Забыли пароль?", or: "или", log_google: "Войти через Google", no_acc: "Нет аккаунта?", lbl_name: "Имя", ph_name: "Ваше имя", reg_google: "Зарегистрироваться через Google", has_acc: "Уже есть аккаунт?"
   },
   en: {
-    nav_collections: "Collections", h_collections: "🍿 Collections",
+    nav_collections: "Collections", h_collections: "Collections",
     nav_home: "Home", nav_movies: "Movies", nav_tv: "TV Shows", nav_cartoons: "Cartoons",
     nav_docs: "Documentary", nav_top: "Top Rated", nav_classic: "Classic",
     search_ph: "Search movies...", app: "App", login: "Login", register: "Register",
@@ -4152,7 +4157,7 @@ const TRANSLATIONS = {
     lbl_pass: "Password", forgot_pass: "Forgot password?", or: "or", log_google: "Login with Google", no_acc: "Don't have an account?", lbl_name: "Name", ph_name: "Your name", reg_google: "Register with Google", has_acc: "Already have an account?"
   },
   pl: {
-    nav_collections: "Zestawienia", h_collections: "🍿 Zestawienia",
+    nav_collections: "Zestawienia", h_collections: "Zestawienia",
     nav_home: "Strona główna", nav_movies: "Filmy", nav_tv: "Seriale", nav_cartoons: "Animacje",
     nav_docs: "Dokumentalne", nav_top: "Najlepiej oceniane", nav_classic: "Klasyka",
     search_ph: "Szukaj filmów...", app: "Aplikacja", login: "Zaloguj", register: "Rejestracja",
@@ -4171,7 +4176,7 @@ const TRANSLATIONS = {
     lbl_pass: "Hasło", forgot_pass: "Nie pamiętasz hasła?", or: "lub", log_google: "Zaloguj przez Google", no_acc: "Nie masz konta?", lbl_name: "Imię", ph_name: "Twoje imię", reg_google: "Zarejestruj przez Google", has_acc: "Masz już konto?"
   },
   de: {
-    nav_collections: "Sammlungen", h_collections: "🍿 Sammlungen",
+    nav_collections: "Sammlungen", h_collections: "Sammlungen",
     nav_home: "Startseite", nav_movies: "Filme", nav_tv: "Serien", nav_cartoons: "Animation",
     nav_docs: "Dokumentationen", nav_top: "Bestbewertet", nav_classic: "Klassiker",
     search_ph: "Filme suchen...", app: "App", login: "Anmelden", register: "Registrieren",
@@ -4190,7 +4195,7 @@ const TRANSLATIONS = {
     lbl_pass: "Passwort", forgot_pass: "Passwort vergessen?", or: "oder", log_google: "Mit Google anmelden", no_acc: "Noch kein Konto?", lbl_name: "Name", ph_name: "Dein Name", reg_google: "Mit Google registrieren", has_acc: "Bereits ein Konto?"
   },
   it: {
-    nav_collections: "Raccolte", h_collections: "🍿 Raccolte",
+    nav_collections: "Raccolte", h_collections: "Raccolte",
     nav_home: "Home", nav_movies: "Film", nav_tv: "Serie TV", nav_cartoons: "Animazione",
     nav_docs: "Documentari", nav_top: "I più votati", nav_classic: "Classici",
     search_ph: "Cerca film...", app: "App", login: "Accedi", register: "Registrati",
@@ -4209,7 +4214,7 @@ const TRANSLATIONS = {
     lbl_pass: "Password", forgot_pass: "Password dimenticata?", or: "oppure", log_google: "Accedi con Google", no_acc: "Non hai un account?", lbl_name: "Nome", ph_name: "Il tuo nome", reg_google: "Registrati con Google", has_acc: "Hai già un account?"
   },
   es: {
-    nav_collections: "Colecciones", h_collections: "🍿 Colecciones",
+    nav_collections: "Colecciones", h_collections: "Colecciones",
     nav_home: "Inicio", nav_movies: "Películas", nav_tv: "Series", nav_cartoons: "Animación",
     nav_docs: "Documentales", nav_top: "Mejor valoradas", nav_classic: "Clásicos",
     search_ph: "Buscar películas...", app: "App", login: "Iniciar sesión", register: "Registrarse",
@@ -4228,7 +4233,7 @@ const TRANSLATIONS = {
     lbl_pass: "Contraseña", forgot_pass: "¿Olvidaste tu contraseña?", or: "o", log_google: "Entrar con Google", no_acc: "¿No tienes cuenta?", lbl_name: "Nombre", ph_name: "Tu nombre", reg_google: "Registrarse con Google", has_acc: "¿Ya tienes cuenta?"
   },
   fr: {
-    nav_collections: "Sélections", h_collections: "🍿 Sélections",
+    nav_collections: "Sélections", h_collections: "Sélections",
     nav_home: "Accueil", nav_movies: "Films", nav_tv: "Séries", nav_cartoons: "Animation",
     nav_docs: "Documentaires", nav_top: "Les mieux notés", nav_classic: "Classiques",
     search_ph: "Rechercher des films...", app: "Application", login: "Connexion", register: "Inscription",
@@ -7600,7 +7605,7 @@ async function loadHomeCollections() {
             const ny = list.find(c => /^Новорічні/.test(c.theme || c.title));
             const nyBd = ny ? ((ny.movies || []).find(m => m.backdrop) || {}).backdrop : '';
             cards.unshift(`<a class="hc-card ny" href="/new-year/">${nyBd ? `<img src="${IMG}w780${nyBd}" alt="" loading="lazy">` : '<img alt="" style="background:linear-gradient(135deg,#c8102e,#0b5d1e)">'}
-                <div><b>🎄 Новорічні та різдвяні фільми</b><small>40 фільмів для святкового настрою</small></div></a>`);
+                <div><b>Новорічні та різдвяні фільми</b><small>40 фільмів для святкового настрою</small></div></a>`);
         }
         if (!cards.length) return;
         row.innerHTML = cards.join('');
