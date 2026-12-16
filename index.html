@@ -428,6 +428,15 @@
       #cookie-banner { bottom: calc(64px + env(safe-area-inset-bottom)) !important; left: 8px !important; right: 8px !important; border-radius: 12px; border: 1px solid #333 !important; padding: 12px 14px !important; }
       #cookie-banner p { min-width: 0 !important; font-size: 12px !important; }
     }
+    .hc-row { display:flex; gap:14px; overflow-x:auto; padding-bottom:8px; margin-bottom:26px; scroll-snap-type:x mandatory; scrollbar-width:thin; }
+    .hc-card { flex:0 0 300px; scroll-snap-align:start; background:var(--bg2); border:1px solid var(--border); border-radius:12px; overflow:hidden; color:var(--text); text-decoration:none; transition:transform .2s, border-color .2s; }
+    .hc-card:hover { transform:translateY(-3px); border-color:var(--accent); }
+    .hc-card img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; background:var(--bg3); }
+    .hc-card div { padding:10px 12px 12px; }
+    .hc-card b { display:block; font-size:14px; line-height:1.35; }
+    .hc-card small { color:var(--muted); font-size:12px; }
+    .hc-card.ny { border-color:#c8102e; }
+    @media (max-width:600px) { .hc-card { flex-basis:78vw; } }
     .m-crumbs { font-size:12px; color:var(--muted); margin-bottom:6px; }
     .m-crumbs a { color:var(--muted); text-decoration:none; }
     .m-crumbs a:hover { color:var(--accent); }
@@ -3374,6 +3383,7 @@
       <a href="/category/animation" data-i18n="nav_cartoons" onclick="event.preventDefault();showCatalog({type:'movie',genre:'16'});">Мультфільми</a>
       <a href="/category/documentary" data-i18n="nav_docs" onclick="event.preventDefault();showCatalog({type:'movie',genre:'99'});">Документальні</a>
       <a href="/category/top" data-i18n="nav_top" onclick="event.preventDefault();showCatalog({type:'movie',sort:'vote_average.desc',rating:'7.5'});">Топ рейтинг</a>
+      <a href="/collections/" data-i18n="nav_collections">Добірки</a>
       <a href="#" id="admin-nav-stats" style="display:none;" onclick="event.preventDefault();openStatistics();" title="Статистика просмотров">Статистика</a>
     </nav>
 
@@ -3643,6 +3653,15 @@
       <div class="movies-grid" id="continue-grid"></div>
     </div>
 
+    <!-- COLLECTIONS -->
+    <div id="home-collections" style="display:none">
+      <div class="sec-hdr">
+        <div class="sec-title" data-i18n="h_collections">🍿 Добірки</div>
+        <a href="/collections/" class="sec-more" data-i18n="all">Всі →</a>
+      </div>
+      <div class="hc-row" id="hc-row"></div>
+    </div>
+
     <!-- NEW MOVIES -->
     <div class="sec-hdr">
       <div class="sec-title" id="title-new" data-i18n="h_new">Нові фільми</div>
@@ -3837,6 +3856,8 @@
     <button class="mob-nav-link" onclick="showCatalog({type:'movie',genre:'99'});closeMobileMenu()"><span class="mob-nav-icon">📰</span><span data-i18n="nav_docs">Документальні</span></button>
     <button class="mob-nav-link" onclick="showCatalog({type:'movie',sort:'vote_average.desc',rating:'7.5'});closeMobileMenu()"><span class="mob-nav-icon">⭐</span><span data-i18n="nav_top">Топ рейтинг</span></button>
     <button class="mob-nav-link" onclick="showCatalog({type:'movie',yearTo:'2000',sort:'vote_average.desc'});closeMobileMenu()"><span class="mob-nav-icon">🎞</span><span>Класика</span></button>
+    <button class="mob-nav-link" onclick="location.href='/collections/'"><span class="mob-nav-icon">🍿</span><span data-i18n="nav_collections">Добірки</span></button>
+    <button class="mob-nav-link" onclick="location.href='/new-year/'"><span class="mob-nav-icon">🎄</span><span>Новорічні фільми</span></button>
     <button class="mob-nav-link" id="admin-mob-stats" style="display:none;" onclick="openStatistics();closeMobileMenu()"><span class="mob-nav-icon">Стат</span><span>Статистика</span></button>
     <button class="mob-nav-link" onclick="openNotificationSettings();closeMobileMenu()"><span class="mob-nav-icon">Уведом</span><span>Параметры</span></button>
   </div>
@@ -4067,6 +4088,7 @@ function showToast(msg) {
 // =====================================================================
 const TRANSLATIONS = {
   uk: {
+    nav_collections: "Добірки", h_collections: "🍿 Добірки",
     nav_home: "Головна", nav_movies: "Фільми", nav_tv: "Серіали", nav_cartoons: "Мультфільми",
     nav_docs: "Документальні", nav_top: "Топ рейтинг", nav_classic: "Класика",
     search_ph: "Пошук фільмів...", app: "Додаток", login: "Увійти", register: "Реєстрація",
@@ -4085,6 +4107,7 @@ const TRANSLATIONS = {
     lbl_pass: "Пароль", forgot_pass: "Забули пароль?", or: "або", log_google: "Увійти через Google", no_acc: "Немає акаунту?", lbl_name: "Ім'я", ph_name: "Ваше ім'я", reg_google: "Зареєструватись через Google", has_acc: "Вже є акаунт?"
   },
   ru: {
+    nav_collections: "Подборки", h_collections: "🍿 Подборки",
     nav_home: "Главная", nav_movies: "Фильмы", nav_tv: "Сериалы", nav_cartoons: "Мультфильмы",
     nav_docs: "Документальные", nav_top: "Топ рейтинг", nav_classic: "Классика",
     search_ph: "Поиск фильмов...", app: "Приложение", login: "Войти", register: "Регистрация",
@@ -4103,6 +4126,7 @@ const TRANSLATIONS = {
     lbl_pass: "Пароль", forgot_pass: "Забыли пароль?", or: "или", log_google: "Войти через Google", no_acc: "Нет аккаунта?", lbl_name: "Имя", ph_name: "Ваше имя", reg_google: "Зарегистрироваться через Google", has_acc: "Уже есть аккаунт?"
   },
   en: {
+    nav_collections: "Collections", h_collections: "🍿 Collections",
     nav_home: "Home", nav_movies: "Movies", nav_tv: "TV Shows", nav_cartoons: "Cartoons",
     nav_docs: "Documentary", nav_top: "Top Rated", nav_classic: "Classic",
     search_ph: "Search movies...", app: "App", login: "Login", register: "Register",
@@ -4121,6 +4145,7 @@ const TRANSLATIONS = {
     lbl_pass: "Password", forgot_pass: "Forgot password?", or: "or", log_google: "Login with Google", no_acc: "Don't have an account?", lbl_name: "Name", ph_name: "Your name", reg_google: "Register with Google", has_acc: "Already have an account?"
   },
   pl: {
+    nav_collections: "Zestawienia", h_collections: "🍿 Zestawienia",
     nav_home: "Strona główna", nav_movies: "Filmy", nav_tv: "Seriale", nav_cartoons: "Animacje",
     nav_docs: "Dokumentalne", nav_top: "Najlepiej oceniane", nav_classic: "Klasyka",
     search_ph: "Szukaj filmów...", app: "Aplikacja", login: "Zaloguj", register: "Rejestracja",
@@ -4139,6 +4164,7 @@ const TRANSLATIONS = {
     lbl_pass: "Hasło", forgot_pass: "Nie pamiętasz hasła?", or: "lub", log_google: "Zaloguj przez Google", no_acc: "Nie masz konta?", lbl_name: "Imię", ph_name: "Twoje imię", reg_google: "Zarejestruj przez Google", has_acc: "Masz już konto?"
   },
   de: {
+    nav_collections: "Sammlungen", h_collections: "🍿 Sammlungen",
     nav_home: "Startseite", nav_movies: "Filme", nav_tv: "Serien", nav_cartoons: "Animation",
     nav_docs: "Dokumentationen", nav_top: "Bestbewertet", nav_classic: "Klassiker",
     search_ph: "Filme suchen...", app: "App", login: "Anmelden", register: "Registrieren",
@@ -4157,6 +4183,7 @@ const TRANSLATIONS = {
     lbl_pass: "Passwort", forgot_pass: "Passwort vergessen?", or: "oder", log_google: "Mit Google anmelden", no_acc: "Noch kein Konto?", lbl_name: "Name", ph_name: "Dein Name", reg_google: "Mit Google registrieren", has_acc: "Bereits ein Konto?"
   },
   it: {
+    nav_collections: "Raccolte", h_collections: "🍿 Raccolte",
     nav_home: "Home", nav_movies: "Film", nav_tv: "Serie TV", nav_cartoons: "Animazione",
     nav_docs: "Documentari", nav_top: "I più votati", nav_classic: "Classici",
     search_ph: "Cerca film...", app: "App", login: "Accedi", register: "Registrati",
@@ -4175,6 +4202,7 @@ const TRANSLATIONS = {
     lbl_pass: "Password", forgot_pass: "Password dimenticata?", or: "oppure", log_google: "Accedi con Google", no_acc: "Non hai un account?", lbl_name: "Nome", ph_name: "Il tuo nome", reg_google: "Registrati con Google", has_acc: "Hai già un account?"
   },
   es: {
+    nav_collections: "Colecciones", h_collections: "🍿 Colecciones",
     nav_home: "Inicio", nav_movies: "Películas", nav_tv: "Series", nav_cartoons: "Animación",
     nav_docs: "Documentales", nav_top: "Mejor valoradas", nav_classic: "Clásicos",
     search_ph: "Buscar películas...", app: "App", login: "Iniciar sesión", register: "Registrarse",
@@ -4193,6 +4221,7 @@ const TRANSLATIONS = {
     lbl_pass: "Contraseña", forgot_pass: "¿Olvidaste tu contraseña?", or: "o", log_google: "Entrar con Google", no_acc: "¿No tienes cuenta?", lbl_name: "Nombre", ph_name: "Tu nombre", reg_google: "Registrarse con Google", has_acc: "¿Ya tienes cuenta?"
   },
   fr: {
+    nav_collections: "Sélections", h_collections: "🍿 Sélections",
     nav_home: "Accueil", nav_movies: "Films", nav_tv: "Séries", nav_cartoons: "Animation",
     nav_docs: "Documentaires", nav_top: "Les mieux notés", nav_classic: "Classiques",
     search_ph: "Rechercher des films...", app: "Application", login: "Connexion", register: "Inscription",
@@ -7539,6 +7568,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const mic = document.getElementById('sov-mic');
     if (mic && !(window.SpeechRecognition || window.webkitSpeechRecognition)) mic.style.display = 'none';
 });
+
+// =====================================================================
+// ДОБІРКИ НА ГОЛОВНІЙ (з collections.json, сторінки — /collections/...)
+// =====================================================================
+async function loadHomeCollections() {
+    try {
+        const box = document.getElementById('home-collections');
+        const row = document.getElementById('hc-row');
+        if (!box || !row) return;
+        const r = await fetch('/collections.json?t=' + Math.floor(Date.now() / 600000));
+        const list = (await r.json()).filter(c => c && c.title && (c.movies || []).length).slice(0, 10);
+        const months = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+        const cards = list.map(c => {
+            const bd = ((c.movies || []).find(m => m.backdrop) || {}).backdrop;
+            const img = bd ? `${IMG}w780${bd}` : String((c.movies[0] || {}).poster || '').replace('/w500/', '/w342/');
+            const d = new Date(c.date);
+            return `<a class="hc-card" href="/collections/${c.id}-${slugify(c.title) || 'dobirka'}/">
+                <img src="${escapeHtml(img)}" alt="" loading="lazy">
+                <div><b>${escapeHtml(c.title)}</b><small>${c.movies.length} фільмів${isNaN(d) ? '' : ` · ${d.getDate()} ${months[d.getMonth()]}`}</small></div></a>`;
+        });
+        const now = new Date(), md = (now.getMonth() + 1) * 100 + now.getDate();
+        if (md >= 1201 || md <= 115) {
+            const ny = list.find(c => /^Новорічні/.test(c.theme || c.title));
+            const nyBd = ny ? ((ny.movies || []).find(m => m.backdrop) || {}).backdrop : '';
+            cards.unshift(`<a class="hc-card ny" href="/new-year/">${nyBd ? `<img src="${IMG}w780${nyBd}" alt="" loading="lazy">` : '<img alt="" style="background:linear-gradient(135deg,#c8102e,#0b5d1e)">'}
+                <div><b>🎄 Новорічні та різдвяні фільми</b><small>40 фільмів для святкового настрою</small></div></a>`);
+        }
+        if (!cards.length) return;
+        row.innerHTML = cards.join('');
+        box.style.display = 'block';
+    } catch (e) {}
+}
+document.addEventListener('DOMContentLoaded', () => setTimeout(loadHomeCollections, 300));
 
 // =====================================================================
 // ЗАПУСК ДОДАТКУ ТА РОУТИНГ
