@@ -1,5 +1,149 @@
 [
   {
+    "id": 1797687610691,
+    "date": "2026-12-19",
+    "title": "Топ-6: документальні фільми, що змінюють погляд",
+    "description": "Не знаєте, що подивитися? Ось перевірені глядачами фільми — з коротким описом кожного, щоб легше було обрати.\n\nУ добірці 6 фільмів з 1972 по 2023 рік із середньою оцінкою глядачів 8.1 з 10. Найвище оцінений — «Селена Ґомес: я та мій світ» (8.4). Переважають жанри: документальний, музика. Серед авторів — Juliano Ribeiro Salgado («Сіль землі»), Adrian Maben («Pink Floyd: Наживо в Помпеях»), Waad al-Kateab («Для Сами»). Нижче — короткий опис кожного фільму, а дивитися можна прямо на КіноБазі. Добірку оновлено 19 грудня 2026 року.",
+    "theme": "Документальні фільми, що змінюють погляд",
+    "ai": false,
+    "movies": [
+      {
+        "id": 265297,
+        "type": "movie",
+        "title": "Сіль землі",
+        "year": "2014",
+        "poster": "https://image.tmdb.org/t/p/w500/gmaEhnoVBU9PcV9EeD2FHU0KWYW.jpg",
+        "backdrop": "/lqtzWKCpejXdKb22cav5bB6MqSR.jpg",
+        "rating": 8.1,
+        "runtime": 110,
+        "seasons": 0,
+        "genres": [
+          "Документальний"
+        ],
+        "director": "Juliano Ribeiro Salgado",
+        "cast": [
+          "Sebastião Salgado",
+          "Вім Вендерс",
+          "Juliano Ribeiro Salgado"
+        ],
+        "tagline": "",
+        "blurb": "Себастьян Сальгадо - видатний фотограф сучасності. Жодна подія не сховалося від його об'єктива. Погляньте на світ іншими очима! Відкрийте для себе чарівну історію життя, проникаючу прямо в серце."
+      },
+      {
+        "id": 25771,
+        "type": "movie",
+        "title": "Pink Floyd: Наживо в Помпеях",
+        "year": "1972",
+        "poster": "https://image.tmdb.org/t/p/w500/bxjgbHH14nEMx3YtFDLJ04omQhH.jpg",
+        "backdrop": "/jqcKHIV4sCzvCffzQmuOJfG4jiQ.jpg",
+        "rating": 8.1,
+        "runtime": 93,
+        "seasons": 0,
+        "genres": [
+          "Музика",
+          "Документальний"
+        ],
+        "director": "Adrian Maben",
+        "cast": [
+          "Roger Waters",
+          "David Gilmour",
+          "Richard Wright"
+        ],
+        "tagline": "",
+        "blurb": "Живі версії легендарних пісень, зняті в старовинному амфітеатрі Помпеї."
+      },
+      {
+        "id": 576017,
+        "type": "movie",
+        "title": "Для Сами",
+        "year": "2019",
+        "poster": "https://image.tmdb.org/t/p/w500/mDna51F8QfrJFZOgPGQUz3VKqsB.jpg",
+        "backdrop": "/hiqB5fFZ230MeFAGLPahoy06UOE.jpg",
+        "rating": 8.2,
+        "runtime": 95,
+        "seasons": 0,
+        "genres": [
+          "Документальний"
+        ],
+        "director": "Waad al-Kateab",
+        "cast": [
+          "Sama Al-Khateab",
+          "Hamza Al-Khateab",
+          "Waad al-Kateab"
+        ],
+        "tagline": "",
+        "blurb": "Любовне послання молодої матері своїй доньці, фільм оповідає історію життя Ваад аль-Катеб на тлі п’яти років повстання в Алеппо (Сирія), упродовж яких вона закохується, одружується і народжує Саму, а руйнівний конфлікт навколо лише загострюється. Її камера схоплює неймовірні історії про втрати, сміх і виживання, доки…"
+      },
+      {
+        "id": 490003,
+        "type": "movie",
+        "title": "Хочеш бути моїм сусідом?",
+        "year": "2018",
+        "poster": "https://image.tmdb.org/t/p/w500/8qE8NZjiP2M884baH0VoLF828Vp.jpg",
+        "backdrop": "/yrepQdpreOorLyBJyvZkGn3Izfe.jpg",
+        "rating": 8,
+        "runtime": 95,
+        "seasons": 0,
+        "genres": [
+          "Документальний"
+        ],
+        "director": "Morgan Neville",
+        "cast": [
+          "Margaret Whitmer",
+          "Tom Junod",
+          "Joanne Rogers"
+        ],
+        "tagline": "",
+        "blurb": "Дослідження життя та спадщини відомого ведучого Фреда Роджерса, творця дитячого телешоу «Наш сусід Містер Роджерс»."
+      },
+      {
+        "id": 1214667,
+        "type": "movie",
+        "title": "Гра в кальмара: Випробування. За лаштунками шоу",
+        "year": "2023",
+        "poster": "https://image.tmdb.org/t/p/w500/78yTLvtsMntVN1cLfzBuZj870pe.jpg",
+        "backdrop": "/i9bhxhUBFZHorvK81GNKMJGj2Kt.jpg",
+        "rating": 8,
+        "runtime": 30,
+        "seasons": 0,
+        "genres": [
+          "Документальний"
+        ],
+        "director": "",
+        "cast": [
+          "Nicola Brown",
+          "Rikki Finlay",
+          "Tim Harcourt"
+        ],
+        "tagline": "",
+        "blurb": "Зазирніть за лаштунки реаліті-шоу, натхненного «Грою в кальмара», щоб побачити, як драматичний серіал перетворився на захопливе й запекле змагання."
+      },
+      {
+        "id": 1022256,
+        "type": "movie",
+        "title": "Селена Ґомес: я та мій світ",
+        "year": "2022",
+        "poster": "https://image.tmdb.org/t/p/w500/8EHpA2uz2P1gs1dn2EUXWK7upFE.jpg",
+        "backdrop": "/u3MWQCdHyCK7IADtat4sVmBXd9U.jpg",
+        "rating": 8.4,
+        "runtime": 95,
+        "seasons": 0,
+        "genres": [
+          "Документальний",
+          "Музика"
+        ],
+        "director": "Alek Keshishian",
+        "cast": [
+          "Селена Ґомес",
+          "Raquelle Stevens",
+          "Ashley Cook"
+        ],
+        "tagline": "Кожен подих — це перемога.",
+        "blurb": "За роки популярності Селена Ґомес здобула неймовірну славу. Та щойно вона досягла нових висот, несподіваний поворот долі занурює її в непроглядний морок. Цей відвертий і дуже особистий документальний фільм розкаже про шестирічний шлях Селени до світла."
+      }
+    ]
+  },
+  {
     "id": 1797518541780,
     "date": "2026-12-17",
     "title": "Найкращі кримінальні драми — добірка на грудень 2026",
